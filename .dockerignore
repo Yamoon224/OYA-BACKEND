@@ -1,0 +1,9 @@
+.env
+.env.*
+vendor
+storage/logs/*
+storage/app/public/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+database/*.sqlite

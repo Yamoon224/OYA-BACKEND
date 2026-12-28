@@ -1,0 +1,23 @@
+deptrac:
+  paths: [./app/Modules]
+  exclude_files: ['#.*/Tests/.*#', '#.*/Migrations/.*#', '#.*ServiceProvider\.php$#', '#.*/routes\.php$#']
+  layers:
+    - name: Contracts
+      collectors: [{ type: classLike, value: '^App\\Modules\\\w+\\Contracts\\.*' }]
+    - name: Domain
+      collectors: [{ type: classLike, value: '^App\\Modules\\\w+\\Domain\\.*' }]
+    - name: Application
+      collectors: [{ type: classLike, value: '^App\\Modules\\\w+\\Application\\.*' }]
+    - name: Infrastructure
+      collectors: [{ type: classLike, value: '^App\\Modules\\\w+\\Infrastructure\\.*' }]
+    - name: Presentation
+      collectors: [{ type: classLike, value: '^App\\Modules\\\w+\\Presentation\\.*' }]
+    # Used by the domain, so it must stay free of any framework.
+    - name: Framework
+      collectors: [{ type: classLike, value: '^(Illuminate|Laravel|Carbon|Symfony)\\.*' }]
+  ruleset:
+    Domain: [Contracts]
+    Contracts: [Domain, Framework]
+    Application: [Domain, Contracts, Framework]
+    Infrastructure: [Application, Domain, Contracts, Framework]
+    Presentation: [Application, Domain, Contracts, Framework]
