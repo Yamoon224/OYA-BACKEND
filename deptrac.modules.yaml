@@ -1,0 +1,52 @@
+deptrac:
+  paths: [./app/Modules]
+  exclude_files: ['#.*/Tests/.*#', '#.*/Migrations/.*#', '#.*ServiceProvider\.php$#', '#.*/routes\.php$#']
+  layers:
+    - name: Shared
+      collectors: [{ type: classLike, value: '^App\\Modules\\Shared\\.*' }]
+    - name: Identity
+      collectors: [{ type: classLike, value: '^App\\Modules\\Identity\\(?!Contracts).*' }]
+    - name: IdentityContracts
+      collectors: [{ type: classLike, value: '^App\\Modules\\Identity\\Contracts\\.*' }]
+    - name: Catalog
+      collectors: [{ type: classLike, value: '^App\\Modules\\Catalog\\(?!Contracts).*' }]
+    - name: CatalogContracts
+      collectors: [{ type: classLike, value: '^App\\Modules\\Catalog\\Contracts\\.*' }]
+    - name: Availability
+      collectors: [{ type: classLike, value: '^App\\Modules\\Availability\\(?!Contracts).*' }]
+    - name: AvailabilityContracts
+      collectors: [{ type: classLike, value: '^App\\Modules\\Availability\\Contracts\\.*' }]
+    - name: Booking
+      collectors: [{ type: classLike, value: '^App\\Modules\\Booking\\(?!Contracts).*' }]
+    - name: BookingContracts
+      collectors: [{ type: classLike, value: '^App\\Modules\\Booking\\Contracts\\.*' }]
+    - name: Audit
+      collectors: [{ type: classLike, value: '^App\\Modules\\Audit\\(?!Contracts).*' }]
+    - name: AuditContracts
+      collectors: [{ type: classLike, value: '^App\\Modules\\Audit\\Contracts\\.*' }]
+    - name: Notification
+      collectors: [{ type: classLike, value: '^App\\Modules\\Notification\\(?!Contracts).*' }]
+    - name: NotificationContracts
+      collectors: [{ type: classLike, value: '^App\\Modules\\Notification\\Contracts\\.*' }]
+    - name: Reporting
+      collectors: [{ type: classLike, value: '^App\\Modules\\Reporting\\(?!Contracts).*' }]
+    - name: ReportingContracts
+      collectors: [{ type: classLike, value: '^App\\Modules\\Reporting\\Contracts\\.*' }]
+  # The dependency table of the specification (7.2). Identity contracts are also allowed to
+  # every module that exposes protected routes: authentication cuts across all of them.
+  ruleset:
+    Shared: []
+    IdentityContracts: [Shared]
+    Identity: [Shared, IdentityContracts]
+    CatalogContracts: [Shared]
+    Catalog: [Shared, CatalogContracts, IdentityContracts]
+    AvailabilityContracts: [Shared]
+    Availability: [Shared, AvailabilityContracts, CatalogContracts, IdentityContracts]
+    BookingContracts: [Shared]
+    Booking: [Shared, BookingContracts, AvailabilityContracts, CatalogContracts, IdentityContracts]
+    AuditContracts: [Shared]
+    Audit: [Shared, AuditContracts, AvailabilityContracts, BookingContracts, CatalogContracts, IdentityContracts]
+    NotificationContracts: [Shared]
+    Notification: [Shared, NotificationContracts, BookingContracts, IdentityContracts]
+    ReportingContracts: [Shared]
+    Reporting: [Shared, ReportingContracts, BookingContracts, AvailabilityContracts, IdentityContracts]
