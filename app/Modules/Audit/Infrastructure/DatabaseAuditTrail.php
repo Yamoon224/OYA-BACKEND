@@ -24,10 +24,13 @@ final class DatabaseAuditTrail implements AuditTrail
         ]);
     }
 
-    public function paginate(int $page, int $perPage): array
+    public function paginate(int $page, int $perPage, ?string $sort = null, bool $descending = true): array
     {
         return [
-            'items' => array_values(DB::table('audit_logs')->orderByDesc('id')->forPage($page, $perPage)->get()
+            // Identifiers are ordered in time: they stand for the date, and settle ties.
+            'items' => array_values(DB::table('audit_logs')
+                ->when($sort !== null && $sort !== 'created_at', fn ($q) => $q->orderBy((string) $sort, $descending ? 'desc' : 'asc'))
+                ->orderBy('id', $descending ? 'desc' : 'asc')->forPage($page, $perPage)->get()
                 ->map(fn (object $row): array => (array) $row)->all()),
             'total' => DB::table('audit_logs')->count(),
         ];

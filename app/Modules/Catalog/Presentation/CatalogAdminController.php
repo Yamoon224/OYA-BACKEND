@@ -12,6 +12,7 @@ use App\Modules\Catalog\Contracts\BookingMode;
 use App\Modules\Catalog\Contracts\CatalogChanged;
 use App\Modules\Identity\Contracts\CurrentActor;
 use App\Modules\Shared\Domain\DomainException;
+use App\Modules\Shared\Presentation\ListQuery;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -54,9 +55,11 @@ final class CatalogAdminController
         return new JsonResponse(['data' => $saved]);
     }
 
-    public function resources(): JsonResponse
+    public function resources(Request $request): JsonResponse
     {
-        return new JsonResponse(['data' => $this->admin->resources($this->actor->get()->establishmentScope())]);
+        $list = ListQuery::from($request, ['name', 'establishment.name', 'capacity', 'price.amount', 'published']);
+
+        return $list->respond(array_values($this->admin->resources($this->actor->get()->establishmentScope())));
     }
 
     public function resource(string $id): JsonResponse

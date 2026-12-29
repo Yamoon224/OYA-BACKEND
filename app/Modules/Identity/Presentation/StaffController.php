@@ -10,6 +10,7 @@ use App\Modules\Identity\Contracts\CurrentActor;
 use App\Modules\Identity\Contracts\Role;
 use App\Modules\Identity\Contracts\UserAccessChanged;
 use App\Modules\Shared\Domain\DomainException;
+use App\Modules\Shared\Presentation\ListQuery;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,12 +27,12 @@ final class StaffController
 
     public function index(Request $request): JsonResponse
     {
-        $page = max(1, $request->integer('page', 1));
-        $result = $this->accounts->staff($page, 30);
+        $list = ListQuery::from($request, ['name', 'email', 'role', 'disabled']);
+        $result = $this->accounts->staff($list->page, $list->perPage, $list->sort, $list->descending);
 
         return new JsonResponse([
             'data' => array_map(fn (Account $a): array => $a->toArray(), $result['items']),
-            'meta' => ['page' => $page, 'per_page' => 30, 'total' => $result['total']],
+            'meta' => $list->meta($result['total']),
         ]);
     }
 

@@ -34,5 +34,5 @@ interface BookingRepository
     public function anonymizeClient(string $clientId): void;
 
     /** @return array{items: list<Booking>, total: int} */
-    public function paginate(BookingFilter $filter, int $page, int $perPage): array;
+    public function paginate(BookingFilter $filter, int $page, int $perPage, ?string $sort = null, bool $descending = false): array;
 }

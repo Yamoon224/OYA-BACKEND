@@ -12,6 +12,7 @@ use App\Modules\Catalog\Contracts\ResourceCatalog;
 use App\Modules\Catalog\Contracts\ResourceData;
 use App\Modules\Identity\Contracts\CurrentActor;
 use App\Modules\Shared\Domain\DomainException;
+use App\Modules\Shared\Presentation\ListQuery;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -66,9 +67,13 @@ final class PlanningController
         return new JsonResponse(['data' => $this->store->schedule($id)]);
     }
 
-    public function closures(): JsonResponse
+    public function closures(Request $request): JsonResponse
     {
-        return new JsonResponse(['data' => $this->store->upcomingClosures($this->actor->get()->establishmentScope(), CarbonImmutable::now())]);
+        $list = ListQuery::from($request, ['starts_at', 'ends_at', 'reason']);
+        $closures = $this->store->upcomingClosures($this->actor->get()->establishmentScope(), CarbonImmutable::now());
+
+        // Rows may be objects: sorting reads them as arrays.
+        return $list->respond(array_values(json_decode((string) json_encode($closures), true)));
     }
 
     public function storeClosure(Request $request, ClosureImpact $impact, SlotAllocator $allocator, ConnectionInterface $db): JsonResponse

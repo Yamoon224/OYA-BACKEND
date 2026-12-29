@@ -110,7 +110,7 @@ final class EloquentBookingRepository implements BookingRepository
             ->update(['client_id' => null, 'customer_name' => 'Client supprimé', 'customer_phone' => null]);
     }
 
-    public function paginate(BookingFilter $filter, int $page, int $perPage): array
+    public function paginate(BookingFilter $filter, int $page, int $perPage, ?string $sort = null, bool $descending = false): array
     {
         $query = BookingRecord::query()
             ->when($filter->clientId !== null, fn (Builder $q) => $q->where('client_id', $filter->clientId))
@@ -130,7 +130,15 @@ final class EloquentBookingRepository implements BookingRepository
             });
 
         $total = (clone $query)->count();
-        $records = $query->orderBy('starts_at')->orderBy('id')->forPage($page, $perPage)->get();
+        $direction = $descending ? 'desc' : 'asc';
+        match ($sort) {
+            'number', 'status' => $query->orderBy($sort, $direction),
+            'client' => $query->orderByRaw("coalesce(customer_name, (select name from users where users.id = bookings.client_id)) {$direction}"),
+            'resource' => $query->orderByRaw("(select name from resources where resources.id = bookings.resource_id) {$direction}"),
+            default => null,
+        };
+        $records = $query->orderBy('starts_at', $sort === 'starts_at' ? $direction : 'asc')->orderBy('id')
+            ->forPage($page, $perPage)->get();
 
         return [
             'items' => array_values($records->map(fn (BookingRecord $r): Booking => $this->toBooking($r))->all()),

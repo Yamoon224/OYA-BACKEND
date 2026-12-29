@@ -6,6 +6,7 @@ namespace App\Modules\Reporting\Presentation;
 
 use App\Modules\Identity\Contracts\CurrentActor;
 use App\Modules\Reporting\Application\OccupancyReport;
+use App\Modules\Shared\Presentation\ListQuery;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -36,6 +37,8 @@ final class ReportController
             ]);
         }
 
-        return new JsonResponse(['data' => $rows]);
+        $list = ListQuery::from($request, ['resource_name', 'bookings', 'cancelled', 'no_show', 'occupancy_rate', 'revenue']);
+
+        return $list->respond($rows);
     }
 }

@@ -39,7 +39,7 @@ interface Accounts
     public function delete(string $userId): void;
 
     /** @return array{items: list<Account>, total: int} internal users only */
-    public function staff(int $page, int $perPage): array;
+    public function staff(int $page, int $perPage, ?string $sort = null, bool $descending = false): array;
 
     /** @param list<string> $establishmentIds */
     public function createStaff(string $name, string $email, Role $role, array $establishmentIds): Account;

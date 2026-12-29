@@ -18,6 +18,7 @@ use App\Modules\Booking\Domain\BookingRepository;
 use App\Modules\Identity\Contracts\CurrentActor;
 use App\Modules\Identity\Contracts\UserDirectory;
 use App\Modules\Shared\Domain\DomainException;
+use App\Modules\Shared\Presentation\ListQuery;
 use DateTimeImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -40,11 +41,8 @@ final class AdminBookingController
             'from' => ['date'],
             'to' => ['date'],
             'search' => ['string', 'max:100'],
-            'page' => ['integer', 'min:1'],
-            'per_page' => ['integer', 'min:1', 'max:200'],
         ]);
-        $perPage = (int) ($data['per_page'] ?? 30);
-        $page = (int) ($data['page'] ?? 1);
+        $list = ListQuery::from($request, ['number', 'client', 'resource', 'starts_at', 'status']);
 
         $result = $this->bookings->paginate(new BookingFilter(
             establishmentIds: $this->actor->get()->establishmentScope(),
@@ -54,11 +52,11 @@ final class AdminBookingController
             startsFrom: isset($data['from']) ? new DateTimeImmutable($data['from']) : null,
             startsBefore: isset($data['to']) ? new DateTimeImmutable($data['to']) : null,
             search: $data['search'] ?? null,
-        ), $page, $perPage);
+        ), $list->page, $list->perPage, $list->sort, $list->descending);
 
         return new JsonResponse([
             'data' => $this->present($result['items']),
-            'meta' => ['page' => $page, 'per_page' => $perPage, 'total' => $result['total']],
+            'meta' => $list->meta($result['total']),
         ]);
     }
 

@@ -167,13 +167,15 @@ final class EloquentAccounts implements Accounts, UserDirectory
         $user->delete();
     }
 
-    public function staff(int $page, int $perPage): array
+    public function staff(int $page, int $perPage, ?string $sort = null, bool $descending = false): array
     {
         $query = User::query()->where('role', '!=', Role::Client);
         $total = (clone $query)->count();
 
         return [
-            'items' => array_values($query->orderBy('name')->forPage($page, $perPage)->get()
+            'items' => array_values($query
+                ->orderBy($sort === 'disabled' ? 'disabled_at' : ($sort ?? 'name'), $descending ? 'desc' : 'asc')
+                ->orderBy('id')->forPage($page, $perPage)->get()
                 ->map(fn (User $user): Account => $this->toAccount($user))->all()),
             'total' => $total,
         ];
