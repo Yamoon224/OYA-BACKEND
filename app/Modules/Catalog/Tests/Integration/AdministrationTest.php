@@ -115,3 +115,20 @@ it('searches resources that are free on a date', function () {
     $this->getJson('/api/v1/search?date=2027-01-05')->assertJsonPath('data.0.resource_id', $resource->id)->assertJsonPath('data.0.available_slots', 8);
     $this->getJson('/api/v1/search?date=2027-01-05&party_size=20')->assertJsonCount(0, 'data');
 });
+
+it('saves what a resource offers, and refuses unknown equipment', function () {
+    $resource = makeResource();
+    actingAsUser(makeUser(Role::Manager, [$resource->establishment_id]));
+    $body = [
+        ...resourceBody($resource->establishment_id),
+        'amenities' => ['wifi', 'kitchen'],
+        'bedrooms' => [['name' => 'Chambre 1', 'beds' => '1 lit double']],
+    ];
+
+    $this->putJson("/api/v1/admin/resources/{$resource->id}", $body)->assertOk()
+        ->assertJsonPath('data.amenities', ['wifi', 'kitchen'])
+        ->assertJsonPath('data.bedrooms.0.beds', '1 lit double');
+
+    $this->putJson("/api/v1/admin/resources/{$resource->id}", [...$body, 'amenities' => ['jacuzzi']])
+        ->assertUnprocessable();
+});

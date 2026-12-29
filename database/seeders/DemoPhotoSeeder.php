@@ -32,6 +32,23 @@ final class DemoPhotoSeeder extends Seeder
         'Appartement Palmier' => ['Appartement meublé avec séjour, cuisine équipée et chambre, réservable à la journée.', ['living-4', 'bed-3', 'living-11', 'living-5', 'bed-6', 'living-10']],
     ];
 
+    /** @return array{amenities: list<string>, bedrooms: list<array{name: string, beds: string}>} */
+    private function features(string $type): array
+    {
+        $amenities = match ($type) {
+            'apartment' => ['wifi', 'air_conditioning', 'kitchen', 'tv', 'washing_machine', 'parking', 'security'],
+            'office' => ['wifi', 'air_conditioning', 'desk', 'screen', 'coffee', 'security'],
+            'studio' => ['wifi', 'air_conditioning', 'sound_system', 'lighting', 'coffee', 'parking'],
+            default => ['wifi', 'air_conditioning', 'projector', 'screen', 'whiteboard', 'coffee', 'parking', 'accessible'],
+        };
+        $bedrooms = $type !== 'apartment' ? [] : [
+            ['name' => 'Chambre', 'beds' => '1 lit double'],
+            ['name' => 'Séjour', 'beds' => '1 canapé-lit'],
+        ];
+
+        return ['amenities' => $amenities, 'bedrooms' => $bedrooms];
+    }
+
     public function run(CatalogAdmin $admin, PhotoEncoder $encoder): void
     {
         if (! app()->environment('local')) {
@@ -39,7 +56,11 @@ final class DemoPhotoSeeder extends Seeder
         }
 
         foreach (self::RESOURCES as $name => [$description, $photos]) {
-            foreach (DB::table('resources')->where('name', $name)->get(['id', 'description']) as $resource) {
+            foreach (DB::table('resources')->where('name', $name)->get(['id', 'type', 'description', 'amenities']) as $resource) {
+                if ($resource->amenities === null) {
+                    DB::table('resources')->where('id', $resource->id)->update(array_map(json_encode(...), $this->features((string) $resource->type)));
+                }
+
                 if ($resource->description === null || str_contains((string) $resource->description, 'espace de démonstration')) {
                     DB::table('resources')->where('id', $resource->id)->update(['description' => $description]);
                 }

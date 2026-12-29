@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $name
  * @property string $type
  * @property string|null $description
+ * @property list<string>|null $amenities
+ * @property list<array{name: string, beds: string}>|null $bedrooms
  * @property BookingMode $mode
  * @property int $capacity
  * @property bool $is_exclusive
@@ -39,7 +41,7 @@ class Resource extends Model
     use HasUuids;
 
     protected $fillable = [
-        'establishment_id', 'name', 'type', 'description', 'mode', 'capacity', 'is_exclusive',
+        'establishment_id', 'name', 'type', 'description', 'amenities', 'bedrooms', 'mode', 'capacity', 'is_exclusive',
         'duration_minutes', 'buffer_minutes', 'price_amount', 'currency', 'auto_confirm',
         'min_notice_minutes', 'max_horizon_days', 'cancellation_hours', 'published',
     ];
@@ -48,6 +50,8 @@ class Resource extends Model
     {
         return [
             'mode' => BookingMode::class,
+            'amenities' => 'array',
+            'bedrooms' => 'array',
             'is_exclusive' => 'boolean',
             'auto_confirm' => 'boolean',
             'published' => 'boolean',

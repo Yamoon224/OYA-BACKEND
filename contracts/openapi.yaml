@@ -2151,6 +2151,15 @@ components:
         token:
           type: string
           description: 'Mobile only. Browsers get a session cookie.'
+    Amenity:
+      type: string
+      enum: [wifi, air_conditioning, parking, tv, projector, screen, whiteboard, desk, coffee, kitchen, washing_machine, pool, sound_system, lighting, security, accessible]
+    Bedroom:
+      type: object
+      required: [name, beds]
+      properties:
+        name: { type: string, maxLength: 60 }
+        beds: { type: string, maxLength: 100 }
     Resource:
       type: object
       required:
@@ -2158,6 +2167,8 @@ components:
         - name
         - type
         - description
+        - amenities
+        - bedrooms
         - mode
         - capacity
         - duration_minutes
@@ -2179,6 +2190,15 @@ components:
           type:
             - string
             - 'null'
+        amenities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Amenity'
+        bedrooms:
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/Bedroom'
         mode:
           type: string
           enum:
@@ -2439,6 +2459,15 @@ components:
           type:
             - string
             - 'null'
+        amenities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Amenity'
+        bedrooms:
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/Bedroom'
         mode:
           type: string
           enum:

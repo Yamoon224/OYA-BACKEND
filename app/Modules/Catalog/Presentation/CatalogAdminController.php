@@ -7,6 +7,7 @@ namespace App\Modules\Catalog\Presentation;
 use App\Modules\Catalog\Application\CatalogAdmin;
 use App\Modules\Catalog\Application\PhotoEncoder;
 use App\Modules\Catalog\Application\ViewEncoder;
+use App\Modules\Catalog\Contracts\Amenity;
 use App\Modules\Catalog\Contracts\BookingMode;
 use App\Modules\Catalog\Contracts\CatalogChanged;
 use App\Modules\Identity\Contracts\CurrentActor;
@@ -168,6 +169,12 @@ final class CatalogAdminController
             'name' => ['required', 'string', 'max:150'],
             'type' => ['required', 'string', 'max:50'],
             'description' => ['nullable', 'string', 'max:5000'],
+            'amenities' => ['sometimes', 'array', 'list'],
+            'amenities.*' => ['distinct', Rule::enum(Amenity::class)],
+            'bedrooms' => ['sometimes', 'array', 'list', 'max:20'],
+            'bedrooms.*' => ['array:name,beds'],
+            'bedrooms.*.name' => ['required', 'string', 'max:60'],
+            'bedrooms.*.beds' => ['required', 'string', 'max:100'],
             'mode' => ['required', Rule::enum(BookingMode::class)],
             'capacity' => ['required', 'integer', 'min:1', 'max:10000'],
             'is_exclusive' => ['required', 'boolean'],

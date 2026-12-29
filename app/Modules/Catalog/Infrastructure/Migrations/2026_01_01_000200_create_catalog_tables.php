@@ -24,6 +24,8 @@ return new class extends Migration
             $table->string('name');
             $table->string('type', 50)->index();
             $table->text('description')->nullable();
+            $table->json('amenities')->nullable();
+            $table->json('bedrooms')->nullable();
             $table->string('mode', 10);
             $table->unsignedInteger('capacity')->default(1);
             $table->boolean('is_exclusive')->default(true);

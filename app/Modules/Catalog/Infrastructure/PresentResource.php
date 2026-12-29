@@ -19,6 +19,8 @@ final class PresentResource
             'name' => $resource->name,
             'type' => $resource->type,
             'description' => $resource->description,
+            'amenities' => $resource->amenities ?? [],
+            'bedrooms' => $resource->bedrooms ?? [],
             'mode' => $resource->mode->value,
             'capacity' => $resource->capacity,
             'duration_minutes' => $resource->duration_minutes,
