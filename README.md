@@ -4,7 +4,7 @@
 
 - PHP 8.3 ou plus, avec `pdo_mysql`, `mbstring`, `intl`, `sodium`, `zip`
 - Composer 2
-- MySQL 8.4 (Laragon, ou `docker compose -f infra/docker-compose.yml up -d`)
+- MySQL 8.4 (Laragon ou installation locale)
 
 Sous Laragon, activer l'extension `zip` (menu PHP, Extensions) pour que Composer fonctionne.
 

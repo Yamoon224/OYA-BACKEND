@@ -10,9 +10,8 @@ section 7.1). Chaque projet a le sien et s'installe, se teste et évolue sans le
 | `backend/contracts/` | `openapi.yaml` |
 | `web/contracts/`, `backoffice/contracts/`, `mobile/contracts/` | `openapi.yaml`, `design-tokens.json` |
 
-Le dossier `infra/` commun est réparti de la même façon : `backend/infra/` (Docker Compose, image de
-l'API, test de charge), `web/infra/` et `backoffice/infra/` (image de chaque interface). Le mobile
-n'en a pas besoin. Les deux Dockerfiles Next.js sont identiques au départ et peuvent diverger.
+Le dossier `infra/` commun est supprimé. Seul le backend en garde un, `backend/infra/` (sauvegarde
+et test de charge).
 
 Restent communs : `docs/` et `.github/workflows/` (GitHub ne lit les pipelines qu'à la racine).
 
