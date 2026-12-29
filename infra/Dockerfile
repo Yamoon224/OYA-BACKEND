@@ -4,6 +4,9 @@ ADD --chmod=0755 https://github.com/mlocati/docker-php-extension-installer/relea
 RUN install-php-extensions pdo_mysql intl gd opcache pcntl zip
 WORKDIR /var/www
 
+FROM base AS dev
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+
 FROM base AS build
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 COPY . .
@@ -13,6 +16,6 @@ FROM base
 COPY --from=build --chown=www-data:www-data /var/www .
 RUN ln -s ../storage/app/public public/storage
 USER www-data
-# The same image runs the queue (php artisan queue:work), the scheduler
+# The same image runs the queue (php artisan horizon), the scheduler
 # (php artisan schedule:work) and real time (php artisan reverb:start).
 CMD ["php-fpm"]

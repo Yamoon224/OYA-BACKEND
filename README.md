@@ -43,4 +43,8 @@ Les règles de dépendance sont dans `deptrac.layers.yaml` et `deptrac.modules.y
 
 En production : `APP_DEBUG=false` et `SESSION_SECURE_COOKIE=true`.
 
+La documentation interactive (Swagger UI) est sur http://localhost:8000/docs. Elle affiche
+`contracts/openapi.yaml` et est masquée en production, sauf avec `API_DOCS_ENABLED=true`. Pour essayer
+une route protégée, appeler `POST /auth/login`, puis coller le jeton dans « Authorize » (`bearer`).
+
 Les autres services (file d’attente, temps réel) sont décrits dans [docs/installation-exploitation.md](docs/installation-exploitation.md).

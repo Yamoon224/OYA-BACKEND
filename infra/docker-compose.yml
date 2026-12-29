@@ -1,11 +1,75 @@
-# Development services. On Windows with Laragon, the local MySQL can be used instead.
+# Development environment. The whole API in one command:
+#   docker compose -f infra/docker-compose.yml --profile app up --build
+# Without the profile only the services start, for a PHP installed on the machine.
+x-app: &app
+  build:
+    context: ..
+    dockerfile: infra/Dockerfile
+    target: dev
+  profiles: [app]
+  volumes:
+    - ..:/var/www
+    # Dependencies built for Linux stay apart from those of the machine.
+    - vendor:/var/www/vendor
+  environment:
+    DB_HOST: mysql
+    REDIS_HOST: redis
+    REDIS_CLIENT: predis
+    # Passed through from the shell when set, to run the interfaces on other ports.
+    BACKOFFICE_REQUIRE_2FA:
+    SANCTUM_STATEFUL_DOMAINS:
+    FRONTEND_ORIGINS:
+    WEB_URL:
+    BACKOFFICE_URL:
+    QUEUE_CONNECTION: redis
+    CACHE_STORE: redis
+    MAIL_MAILER: smtp
+    MAIL_HOST: mailpit
+    REVERB_HOST: reverb
+
 services:
+  api:
+    <<: *app
+    command: sh infra/dev-entrypoint.sh
+    ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
+      interval: 5s
+      retries: 60
+
+  queue:
+    <<: *app
+    command: php artisan horizon
+    depends_on:
+      api:
+        condition: service_healthy
+
+  scheduler:
+    <<: *app
+    command: php artisan schedule:work
+    depends_on:
+      api:
+        condition: service_healthy
+
+  reverb:
+    <<: *app
+    command: php artisan reverb:start --host=0.0.0.0
+    ports: ["127.0.0.1:${REVERB_PORT:-8080}:8080"]
+    depends_on:
+      api:
+        condition: service_healthy
+
   mysql:
     image: mysql:8.4
     environment:
       MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
       MYSQL_DATABASE: oya_reservation
-    ports: ["127.0.0.1:3306:3306"]
+    ports: ["127.0.0.1:${DB_PORT:-3306}:3306"]
     volumes:
       - mysql-data:/var/lib/mysql
       - ./mysql-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -24,3 +88,4 @@ services:
 
 volumes:
   mysql-data:
+  vendor:
