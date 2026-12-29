@@ -40,7 +40,7 @@ final class ReviewController
             'data' => array_map(fn (array $review): array => [
                 'id' => $review['id'],
                 // Only the first name is public.
-                'author' => Str::before(($contacts[$review['user_id']] ?? null)?->name ?? '', ' '),
+                'author' => isset($contacts[$review['user_id']]) ? Str::before($contacts[$review['user_id']]->name, ' ') : '',
                 'rating' => $review['rating'],
                 'comment' => $review['comment'],
                 'created_at' => $review['created_at'],

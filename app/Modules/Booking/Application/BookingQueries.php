@@ -11,6 +11,7 @@ use App\Modules\Booking\Domain\Booking;
 use App\Modules\Booking\Domain\BookingFilter;
 use App\Modules\Booking\Domain\BookingRepository;
 use App\Modules\Identity\Contracts\PersonalDataSource;
+use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 
 final class BookingQueries implements BookingDirectory, ClosureImpact, PersonalDataSource
@@ -26,7 +27,7 @@ final class BookingQueries implements BookingDirectory, ClosureImpact, PersonalD
 
     public function hasStayed(string $clientId, string $resourceId): bool
     {
-        return $this->bookings->hasPastStay($clientId, $resourceId, new DateTimeImmutable);
+        return $this->bookings->hasPastStay($clientId, $resourceId, CarbonImmutable::now());
     }
 
     public function confirmedStartingBetween(DateTimeImmutable $from, DateTimeImmutable $to): array
