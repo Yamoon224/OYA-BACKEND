@@ -2252,6 +2252,72 @@ paths:
           description: Done
         default:
           $ref: '#/components/responses/Problem'
+  '/resources/{id}/reviews':
+    get:
+      summary: 'Ratings and comments of a resource'
+      security: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/me/reviews/{id}':
+    get:
+      summary: 'My review of a resource, and whether I may write one'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [refusal, review]
+                    properties:
+                      refusal: { type: [string, 'null'] }
+                      review:
+                        oneOf:
+                          - { $ref: '#/components/schemas/ReviewInput' }
+                          - { type: 'null' }
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      summary: 'Write or rewrite my review'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+      responses:
+        '204':
+          description: Saved
+        default:
+          $ref: '#/components/responses/Problem'
+    delete:
+      summary: 'Delete my review'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204':
+          description: Deleted
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   securitySchemes:
     bearer:
@@ -2337,6 +2403,40 @@ components:
         token:
           type: string
           description: 'Mobile only. Browsers get a session cookie.'
+    Review:
+      type: object
+      required: [id, author, rating, comment, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        author: { type: string }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        comment: { type: string }
+        created_at: { type: string, format: date-time }
+    ReviewInput:
+      type: object
+      required: [rating, comment]
+      properties:
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        comment: { type: string, minLength: 10, maxLength: 2000 }
+    ReviewPage:
+      type: object
+      required: [data, summary, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Review'
+        summary:
+          type: object
+          required: [count, average, distribution]
+          properties:
+            count: { type: integer }
+            average: { type: [number, 'null'] }
+            distribution:
+              type: array
+              items: { type: integer }
+        meta:
+          $ref: '#/components/schemas/PageMeta'
     Amenity:
       type: string
       enum: [wifi, air_conditioning, parking, tv, projector, screen, whiteboard, desk, coffee, kitchen, washing_machine, pool, sound_system, lighting, security, accessible]

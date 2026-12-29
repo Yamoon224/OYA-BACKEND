@@ -83,6 +83,16 @@ final class EloquentBookingRepository implements BookingRepository
             ->all());
     }
 
+    public function hasPastStay(string $clientId, string $resourceId, DateTimeImmutable $now): bool
+    {
+        return BookingRecord::query()
+            ->where('client_id', $clientId)
+            ->where('resource_id', $resourceId)
+            ->whereIn('status', [BookingStatus::Confirmed, BookingStatus::Completed])
+            ->where('ends_at', '<', $this->utc($now))
+            ->exists();
+    }
+
     public function confirmedStartingBetween(DateTimeImmutable $from, DateTimeImmutable $to): array
     {
         return array_values(BookingRecord::query()

@@ -25,6 +25,8 @@ interface BookingRepository
     /** @return list<string> pending bookings whose hold has run out */
     public function dueForExpiry(DateTimeImmutable $now, int $limit): array;
 
+    public function hasPastStay(string $clientId, string $resourceId, DateTimeImmutable $now): bool;
+
     /** @return list<Booking> */
     public function confirmedStartingBetween(DateTimeImmutable $from, DateTimeImmutable $to): array;
 

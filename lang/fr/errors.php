@@ -5,6 +5,8 @@ return [
     'unauthenticated' => 'Vous devez être connecté.',
     'forbidden' => 'Vous n’avez pas le droit d’effectuer cette action.',
     'not_found' => 'Élément introuvable.',
+    'review_without_stay' => 'Vous pourrez donner votre avis après une réservation de cette ressource.',
+    'review_email_not_verified' => 'Confirmez votre adresse e-mail avant de donner votre avis.',
     'method_not_allowed' => 'Méthode non autorisée.',
     'csrf_token_mismatch' => 'La session a expiré, rechargez la page.',
     'too_many_requests' => 'Trop de demandes, réessayez dans un instant.',

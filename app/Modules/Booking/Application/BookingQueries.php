@@ -24,6 +24,11 @@ final class BookingQueries implements BookingDirectory, ClosureImpact, PersonalD
         return $booking === null ? null : $this->toSummary($booking);
     }
 
+    public function hasStayed(string $clientId, string $resourceId): bool
+    {
+        return $this->bookings->hasPastStay($clientId, $resourceId, new DateTimeImmutable);
+    }
+
     public function confirmedStartingBetween(DateTimeImmutable $from, DateTimeImmutable $to): array
     {
         return array_map($this->toSummary(...), $this->bookings->confirmedStartingBetween($from, $to));

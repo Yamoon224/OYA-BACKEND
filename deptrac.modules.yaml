@@ -32,6 +32,8 @@ deptrac:
       collectors: [{ type: classLike, value: '^App\\Modules\\Reporting\\(?!Contracts).*' }]
     - name: ReportingContracts
       collectors: [{ type: classLike, value: '^App\\Modules\\Reporting\\Contracts\\.*' }]
+    - name: Review
+      collectors: [{ type: classLike, value: '^App\\Modules\\Review\\(?!Contracts).*' }]
   # The dependency table of the specification (7.2). Identity contracts are also allowed to
   # every module that exposes protected routes: authentication cuts across all of them.
   ruleset:
@@ -48,5 +50,6 @@ deptrac:
     Audit: [Shared, AuditContracts, AvailabilityContracts, BookingContracts, CatalogContracts, IdentityContracts]
     NotificationContracts: [Shared]
     Notification: [Shared, NotificationContracts, BookingContracts, IdentityContracts]
+    Review: [Shared, CatalogContracts, BookingContracts, IdentityContracts]
     ReportingContracts: [Shared]
     Reporting: [Shared, ReportingContracts, BookingContracts, AvailabilityContracts, IdentityContracts]

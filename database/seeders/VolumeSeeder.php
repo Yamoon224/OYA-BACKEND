@@ -43,6 +43,7 @@ class VolumeSeeder extends Seeder
         });
 
         $this->call(DemoPhotoSeeder::class);
+        $this->call(DemoReviewSeeder::class);
     }
 
     private function catalogue(): void

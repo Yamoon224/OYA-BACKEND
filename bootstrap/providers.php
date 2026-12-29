@@ -7,6 +7,7 @@ use App\Modules\Catalog\CatalogServiceProvider;
 use App\Modules\Identity\IdentityServiceProvider;
 use App\Modules\Notification\NotificationServiceProvider;
 use App\Modules\Reporting\ReportingServiceProvider;
+use App\Modules\Review\ReviewServiceProvider;
 use App\Providers\AppServiceProvider;
 
 return [
@@ -18,4 +19,5 @@ return [
     AuditServiceProvider::class,
     NotificationServiceProvider::class,
     ReportingServiceProvider::class,
+    ReviewServiceProvider::class,
 ];
