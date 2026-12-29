@@ -13,7 +13,7 @@ Route::middleware('throttle:auth')->group(function () {
 });
 
 Route::get('auth/verify-email/{id}/{hash}', [AuthController::class, 'verifyEmail'])
-    ->whereNumber('id')->middleware(['signed', 'throttle:api'])->name('verification.verify');
+    ->whereUuid('id')->middleware(['signed', 'throttle:api'])->name('verification.verify');
 
 Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::post('auth/logout', [AuthController::class, 'logout']);
@@ -32,6 +32,6 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::middleware('role:admin')->prefix('admin/users')->group(function () {
         Route::get('/', [StaffController::class, 'index']);
         Route::post('/', [StaffController::class, 'store']);
-        Route::patch('{id}', [StaffController::class, 'update'])->whereNumber('id');
+        Route::patch('{id}', [StaffController::class, 'update'])->whereUuid('id');
     });
 });

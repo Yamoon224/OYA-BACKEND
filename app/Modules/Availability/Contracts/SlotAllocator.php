@@ -10,11 +10,11 @@ namespace App\Modules\Availability\Contracts;
 interface SlotAllocator
 {
     /** Serialises all writers of a resource until the transaction ends. Call it before reading. */
-    public function lock(int $resourceId): void;
+    public function lock(string $resourceId): void;
 
     public function allocate(AllocationRequest $request): Allocation;
 
-    public function confirm(int $allocationId): void;
+    public function confirm(string $allocationId): void;
 
-    public function release(int $allocationId): void;
+    public function release(string $allocationId): void;
 }

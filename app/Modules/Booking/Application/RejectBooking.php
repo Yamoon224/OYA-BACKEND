@@ -15,7 +15,7 @@ final class RejectBooking
         private readonly ApplyTransition $apply,
     ) {}
 
-    public function handle(Actor $actor, int $bookingId, string $reason): Booking
+    public function handle(Actor $actor, string $bookingId, string $reason): Booking
     {
         return $this->locked->run($bookingId, function (Booking $booking) use ($actor, $reason): Booking {
             LockedBooking::assertAccess($actor, $booking, asStaff: true);

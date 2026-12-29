@@ -40,9 +40,9 @@ final class DatabaseReportingStore implements ReportingStore
                 sum(if(status in ('confirmed','completed'), amount, 0)) as revenue")
             ->orderBy('resource_name')->get()
             ->map(fn (object $r): array => [
-                'resource_id' => (int) $r->resource_id,
+                'resource_id' => (string) $r->resource_id,
                 'resource_name' => (string) $r->resource_name,
-                'establishment_id' => (int) $r->establishment_id,
+                'establishment_id' => (string) $r->establishment_id,
                 'bookings' => (int) $r->bookings,
                 'cancelled' => (int) $r->cancelled,
                 'no_show' => (int) $r->no_show,

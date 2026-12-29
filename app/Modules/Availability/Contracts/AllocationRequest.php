@@ -15,7 +15,7 @@ final readonly class AllocationRequest
      * @param  DateTimeImmutable|null  $holdUntil  set for a pending request, null once confirmed
      */
     public function __construct(
-        public int $resourceId,
+        public string $resourceId,
         public int $partySize,
         public ?DateTimeImmutable $startsAt = null,
         public ?string $startDate = null,

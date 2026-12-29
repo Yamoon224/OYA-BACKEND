@@ -16,7 +16,7 @@ afterEach(function () {
  * @param  list<array{string, string}>  $requests  [token, idempotency key]
  * @return array<int|string, int> number of responses per HTTP status
  */
-function sendTogether(int $resourceId, array $requests): array
+function sendTogether(string $resourceId, array $requests): array
 {
     $barrier = sys_get_temp_dir().'/barrier-'.bin2hex(random_bytes(6));
     mkdir($barrier);

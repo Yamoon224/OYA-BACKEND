@@ -5,6 +5,7 @@ use App\Modules\Catalog\Infrastructure\Models\Resource;
 use App\Modules\Identity\Contracts\Role;
 use App\Modules\Identity\Infrastructure\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 
@@ -33,7 +34,7 @@ function makeResource(array $attributes = [], string $timezone = 'Africa/Abidjan
 
     foreach (range(1, 7) as $weekday) {
         DB::table('schedules')->insert([
-            'resource_id' => $resource->id, 'weekday' => $weekday,
+            'id' => (string) Str::uuid7(), 'resource_id' => $resource->id, 'weekday' => $weekday,
             'opens_at_minute' => 9 * 60, 'closes_at_minute' => 17 * 60,
         ]);
     }
@@ -41,7 +42,7 @@ function makeResource(array $attributes = [], string $timezone = 'Africa/Abidjan
     return $resource;
 }
 
-/** @param list<int> $establishmentIds */
+/** @param list<string> $establishmentIds */
 function makeUser(Role $role = Role::Client, array $establishmentIds = []): User
 {
     $user = new User(['name' => 'Test', 'email' => uniqid('', true).'@example.com', 'password' => 'un-mot-de-passe-long']);

@@ -8,7 +8,7 @@ namespace App\Modules\Audit\Application;
 interface AuditTrail
 {
     /** @param array<string, mixed> $context */
-    public function record(?int $actorId, string $action, string $subjectType, int $subjectId, array $context = []): void;
+    public function record(?string $actorId, string $action, string $subjectType, string $subjectId, array $context = []): void;
 
     /** @return array{items: list<array<string, mixed>>, total: int} */
     public function paginate(int $page, int $perPage): array;

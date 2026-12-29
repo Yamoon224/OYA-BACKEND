@@ -9,9 +9,9 @@ namespace App\Modules\Identity\Contracts;
  */
 final readonly class Actor
 {
-    /** @param list<int> $establishmentIds */
+    /** @param list<string> $establishmentIds */
     public function __construct(
-        public int $userId,
+        public string $userId,
         public Role $role,
         public array $establishmentIds = [],
         public bool $emailVerified = true,
@@ -23,7 +23,7 @@ final readonly class Actor
         return $this->role->atLeast(Role::Agent);
     }
 
-    public function worksAt(int $establishmentId): bool
+    public function worksAt(string $establishmentId): bool
     {
         if ($this->role === Role::Admin) {
             return true;
@@ -32,7 +32,7 @@ final readonly class Actor
         return $this->isStaff() && in_array($establishmentId, $this->establishmentIds, true);
     }
 
-    /** @return list<int>|null null means every establishment */
+    /** @return list<string>|null null means every establishment */
     public function establishmentScope(): ?array
     {
         return $this->role === Role::Admin ? null : $this->establishmentIds;

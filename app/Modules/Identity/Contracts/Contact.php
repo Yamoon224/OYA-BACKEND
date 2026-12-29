@@ -7,7 +7,7 @@ namespace App\Modules\Identity\Contracts;
 final readonly class Contact
 {
     public function __construct(
-        public int $userId,
+        public string $userId,
         public string $name,
         public string $email,
     ) {}

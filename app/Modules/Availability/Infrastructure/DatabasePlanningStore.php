@@ -9,12 +9,13 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Str;
 
 final class DatabasePlanningStore implements PlanningStore
 {
     public function __construct(private readonly ConnectionInterface $db) {}
 
-    public function schedule(int $resourceId): array
+    public function schedule(string $resourceId): array
     {
         return array_values($this->db->table('schedules')->where('resource_id', $resourceId)
             ->orderBy('weekday')->orderBy('opens_at_minute')->get()
@@ -25,12 +26,12 @@ final class DatabasePlanningStore implements PlanningStore
             ])->all());
     }
 
-    public function replaceSchedule(int $resourceId, array $windows): void
+    public function replaceSchedule(string $resourceId, array $windows): void
     {
         $this->db->transaction(function () use ($resourceId, $windows): void {
             $this->db->table('schedules')->where('resource_id', $resourceId)->delete();
             $this->db->table('schedules')->insert(array_map(
-                fn (array $w): array => ['resource_id' => $resourceId, ...$w], $windows,
+                fn (array $w): array => ['id' => (string) Str::uuid7(), 'resource_id' => $resourceId, ...$w], $windows,
             ));
         });
     }
@@ -42,36 +43,38 @@ final class DatabasePlanningStore implements PlanningStore
             ->where('ends_at', '>', $now->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'))
             ->orderBy('starts_at')->get()
             ->map(fn (object $r): array => [
-                'id' => (int) $r->id,
-                'establishment_id' => (int) $r->establishment_id,
-                'resource_id' => $r->resource_id === null ? null : (int) $r->resource_id,
+                'id' => (string) $r->id,
+                'establishment_id' => (string) $r->establishment_id,
+                'resource_id' => $r->resource_id === null ? null : (string) $r->resource_id,
                 'starts_at' => $this->iso($r->starts_at),
                 'ends_at' => $this->iso($r->ends_at),
                 'reason' => $r->reason,
             ])->all());
     }
 
-    public function addClosure(int $establishmentId, ?int $resourceId, DateTimeImmutable $from, DateTimeImmutable $to, ?string $reason): int
+    public function addClosure(string $establishmentId, ?string $resourceId, DateTimeImmutable $from, DateTimeImmutable $to, ?string $reason): string
     {
         $utc = new DateTimeZone('UTC');
 
-        return (int) $this->db->table('closures')->insertGetId([
+        $id = (string) Str::uuid7();
+        $this->db->table('closures')->insert([
+            'id' => $id,
             'establishment_id' => $establishmentId,
-            'resource_id' => $resourceId,
+            'id' => (string) Str::uuid7(), 'resource_id' => $resourceId,
             'starts_at' => $from->setTimezone($utc)->format('Y-m-d H:i:s'),
             'ends_at' => $to->setTimezone($utc)->format('Y-m-d H:i:s'),
             'reason' => $reason,
         ]);
     }
 
-    public function closureEstablishment(int $closureId): ?int
+    public function closureEstablishment(string $closureId): ?string
     {
         $id = $this->db->table('closures')->where('id', $closureId)->value('establishment_id');
 
-        return $id === null ? null : (int) $id;
+        return $id === null ? null : (string) $id;
     }
 
-    public function deleteClosure(int $closureId): void
+    public function deleteClosure(string $closureId): void
     {
         $this->db->table('closures')->where('id', $closureId)->delete();
     }

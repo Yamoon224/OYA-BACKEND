@@ -36,7 +36,7 @@ final class NotificationServiceProvider extends ServiceProvider
 
         // POST /api/v1/broadcasting/auth, used by the backoffice to subscribe.
         Broadcast::routes(['prefix' => 'api/v1', 'middleware' => ['api', 'auth:sanctum']]);
-        Broadcast::channel('establishments.{id}', fn ($user, $id) => $this->app->make(CurrentActor::class)->get()->worksAt((int) $id), ['guards' => ['sanctum']]);
+        Broadcast::channel('establishments.{id}', fn ($user, $id) => $this->app->make(CurrentActor::class)->get()->worksAt((string) $id), ['guards' => ['sanctum']]);
 
         if ($this->app->runningInConsole()) {
             $this->commands([SendRemindersCommand::class]);

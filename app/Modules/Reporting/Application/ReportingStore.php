@@ -12,8 +12,8 @@ interface ReportingStore
     public function project(BookingSummary $booking): void;
 
     /**
-     * @param  list<int>|null  $establishmentIds
-     * @return list<array{resource_id: int, resource_name: string, establishment_id: int, bookings: int, cancelled: int, no_show: int, booked_minutes: int, revenue: int, currency: string}>
+     * @param  list<string>|null  $establishmentIds
+     * @return list<array{resource_id: string, resource_name: string, establishment_id: string, bookings: int, cancelled: int, no_show: int, booked_minutes: int, revenue: int, currency: string}>
      */
     public function totals(string $fromUtc, string $toUtc, ?array $establishmentIds): array;
 }

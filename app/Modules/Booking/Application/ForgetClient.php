@@ -25,7 +25,7 @@ final class ForgetClient
 
         foreach ($items as $booking) {
             if ($booking->status()->isActive()) {
-                $this->locked->run((int) $booking->id, fn (Booking $b): Booking => ($this->apply)($b, BookingStatus::Cancelled, $event->userId, 'account_deleted'));
+                $this->locked->run((string) $booking->id, fn (Booking $b): Booking => ($this->apply)($b, BookingStatus::Cancelled, $event->userId, 'account_deleted'));
             }
         }
 

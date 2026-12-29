@@ -35,8 +35,8 @@ final class AdminBookingController
     {
         $data = $request->validate([
             'status' => [Rule::enum(BookingStatus::class)],
-            'establishment_id' => ['integer'],
-            'resource_id' => ['integer'],
+            'establishment_id' => ['uuid'],
+            'resource_id' => ['uuid'],
             'from' => ['date'],
             'to' => ['date'],
             'search' => ['string', 'max:100'],
@@ -49,8 +49,8 @@ final class AdminBookingController
         $result = $this->bookings->paginate(new BookingFilter(
             establishmentIds: $this->actor->get()->establishmentScope(),
             status: isset($data['status']) ? BookingStatus::from($data['status']) : null,
-            establishmentId: isset($data['establishment_id']) ? (int) $data['establishment_id'] : null,
-            resourceId: isset($data['resource_id']) ? (int) $data['resource_id'] : null,
+            establishmentId: isset($data['establishment_id']) ? (string) $data['establishment_id'] : null,
+            resourceId: isset($data['resource_id']) ? (string) $data['resource_id'] : null,
             startsFrom: isset($data['from']) ? new DateTimeImmutable($data['from']) : null,
             startsBefore: isset($data['to']) ? new DateTimeImmutable($data['to']) : null,
             search: $data['search'] ?? null,
@@ -62,7 +62,7 @@ final class AdminBookingController
         ]);
     }
 
-    public function show(int $id): JsonResponse
+    public function show(string $id): JsonResponse
     {
         $booking = $this->bookings->find($id) ?? throw DomainException::notFound();
         LockedBooking::assertAccess($this->actor->get(), $booking, asStaff: true);
@@ -77,26 +77,26 @@ final class AdminBookingController
         return $this->respond($result['booking'], $result['replayed'] ? 200 : 201);
     }
 
-    public function confirm(ConfirmBooking $confirm, int $id): JsonResponse
+    public function confirm(ConfirmBooking $confirm, string $id): JsonResponse
     {
         return $this->respond($confirm->handle($this->actor->get(), $id));
     }
 
-    public function reject(Request $request, RejectBooking $reject, int $id): JsonResponse
+    public function reject(Request $request, RejectBooking $reject, string $id): JsonResponse
     {
         $data = $request->validate(['reason' => ['required', 'string', 'max:500']]);
 
         return $this->respond($reject->handle($this->actor->get(), $id, $data['reason']));
     }
 
-    public function cancel(Request $request, CancelBooking $cancel, int $id): JsonResponse
+    public function cancel(Request $request, CancelBooking $cancel, string $id): JsonResponse
     {
         $data = $request->validate(['reason' => ['required', 'string', 'max:500']]);
 
         return $this->respond($cancel->handle($this->actor->get(), $id, $data['reason'], asStaff: true));
     }
 
-    public function reschedule(Request $request, RescheduleBooking $reschedule, int $id): JsonResponse
+    public function reschedule(Request $request, RescheduleBooking $reschedule, string $id): JsonResponse
     {
         $data = $request->validate([...BookingInput::periodRules(), 'reason' => ['required', 'string', 'max:500']]);
 
@@ -111,12 +111,12 @@ final class AdminBookingController
         ));
     }
 
-    public function complete(CloseBooking $close, int $id): JsonResponse
+    public function complete(CloseBooking $close, string $id): JsonResponse
     {
         return $this->respond($close->complete($this->actor->get(), $id));
     }
 
-    public function noShow(CloseBooking $close, int $id): JsonResponse
+    public function noShow(CloseBooking $close, string $id): JsonResponse
     {
         return $this->respond($close->noShow($this->actor->get(), $id));
     }

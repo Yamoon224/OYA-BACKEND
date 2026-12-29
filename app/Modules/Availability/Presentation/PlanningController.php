@@ -30,14 +30,14 @@ final class PlanningController
         private readonly Dispatcher $events,
     ) {}
 
-    public function schedule(int $id): JsonResponse
+    public function schedule(string $id): JsonResponse
     {
         $this->resource($id);
 
         return new JsonResponse(['data' => $this->store->schedule($id)]);
     }
 
-    public function updateSchedule(Request $request, int $id): JsonResponse
+    public function updateSchedule(Request $request, string $id): JsonResponse
     {
         $this->resource($id);
         $data = $request->validate([
@@ -74,15 +74,15 @@ final class PlanningController
     public function storeClosure(Request $request, ClosureImpact $impact, SlotAllocator $allocator, ConnectionInterface $db): JsonResponse
     {
         $data = $request->validate([
-            'establishment_id' => ['required', 'integer'],
-            'resource_id' => ['nullable', 'integer'],
+            'establishment_id' => ['required', 'uuid'],
+            'resource_id' => ['nullable', 'uuid'],
             'starts_at' => ['required', 'date_format:Y-m-d\TH:i:sP'],
             'ends_at' => ['required', 'date_format:Y-m-d\TH:i:sP', 'after:starts_at'],
             'reason' => ['nullable', 'string', 'max:255'],
             'acknowledge' => ['boolean'],
         ]);
-        $establishment = (int) $data['establishment_id'];
-        $resourceId = isset($data['resource_id']) ? (int) $data['resource_id'] : null;
+        $establishment = (string) $data['establishment_id'];
+        $resourceId = isset($data['resource_id']) ? (string) $data['resource_id'] : null;
 
         if (! $this->actor->get()->worksAt($establishment)
             || ($resourceId !== null && $this->resource($resourceId)->establishmentId !== $establishment)) {
@@ -123,7 +123,7 @@ final class PlanningController
         return new JsonResponse(['data' => ['id' => $result['id'], 'affected' => $result['affected']]], 201);
     }
 
-    public function destroyClosure(int $id): Response
+    public function destroyClosure(string $id): Response
     {
         $establishment = $this->store->closureEstablishment($id);
 
@@ -137,7 +137,7 @@ final class PlanningController
         return response()->noContent();
     }
 
-    private function resource(int $id): ResourceData
+    private function resource(string $id): ResourceData
     {
         $resource = $this->catalog->find($id);
 
@@ -148,7 +148,7 @@ final class PlanningController
         return $resource;
     }
 
-    private function announce(string $action, string $type, int $id): void
+    private function announce(string $action, string $type, string $id): void
     {
         $this->events->dispatch(new AvailabilityChanged($this->actor->get()->userId, $action, $type, $id));
     }

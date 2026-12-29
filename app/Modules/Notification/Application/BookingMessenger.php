@@ -35,7 +35,7 @@ final class BookingMessenger
         return $names;
     }
 
-    public function send(int $bookingId, string $key, string $channelName, ?string $reason = null): void
+    public function send(string $bookingId, string $key, string $channelName, ?string $reason = null): void
     {
         $booking = $this->bookings->summary($bookingId);
 

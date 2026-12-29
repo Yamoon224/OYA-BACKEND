@@ -9,6 +9,7 @@ use App\Modules\Identity\Infrastructure\Mail\ResetPasswordMail;
 use App\Modules\Identity\Infrastructure\Mail\VerifyEmailMail;
 use Illuminate\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail as MustVerifyEmailContract;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
- * @property int $id
+ * @property string $id
  * @property string $name
  * @property string $email
  * @property string $password
@@ -33,6 +34,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable implements MustVerifyEmailContract
 {
     use HasApiTokens;
+    use HasUuids;
     use MustVerifyEmail;
     use Notifiable;
 
@@ -55,13 +57,13 @@ class User extends Authenticatable implements MustVerifyEmailContract
         ];
     }
 
-    /** @return list<int> */
+    /** @return list<string> */
     public function establishmentIds(): array
     {
         return array_values(DB::table('establishment_user')
             ->where('user_id', $this->id)
             ->pluck('establishment_id')
-            ->map(fn (mixed $id): int => (int) $id)
+            ->map(fn (mixed $id): string => (string) $id)
             ->all());
     }
 

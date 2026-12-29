@@ -24,7 +24,7 @@ final class ReadAvailability implements AvailabilityReader
         private readonly SlotGenerator $generator,
     ) {}
 
-    public function slots(int $resourceId, string $fromDate, string $toDate, int $partySize): array
+    public function slots(string $resourceId, string $fromDate, string $toDate, int $partySize): array
     {
         $resource = $this->catalog->find($resourceId);
 

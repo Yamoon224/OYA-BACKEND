@@ -49,7 +49,7 @@ final class StaffController
         return new JsonResponse(['data' => $account->toArray()], 201);
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(Request $request, string $id): JsonResponse
     {
         $data = $request->validate([...$this->accessRules(), 'disabled' => ['required', 'boolean']]);
         $target = $this->accounts->find($id) ?? throw DomainException::notFound();
@@ -71,17 +71,17 @@ final class StaffController
         return [
             'role' => ['required', Rule::in([Role::Agent->value, Role::Manager->value, Role::Admin->value])],
             'establishment_ids' => ['present', 'array'],
-            'establishment_ids.*' => ['integer', 'exists:establishments,id'],
+            'establishment_ids.*' => ['uuid', 'exists:establishments,id'],
         ];
     }
 
     /**
      * @param  array<string, mixed>  $data
-     * @return list<int>
+     * @return list<string>
      */
     private function ids(array $data): array
     {
-        return array_values(array_map(intval(...), (array) $data['establishment_ids']));
+        return array_values(array_map(strval(...), (array) $data['establishment_ids']));
     }
 
     private function announce(Account $a): void

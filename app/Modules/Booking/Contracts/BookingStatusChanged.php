@@ -9,8 +9,8 @@ use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 final readonly class BookingStatusChanged implements ShouldDispatchAfterCommit
 {
     public function __construct(
-        public int $bookingId,
-        public ?int $actorId,
+        public string $bookingId,
+        public ?string $actorId,
         public BookingStatus $from,
         public BookingStatus $to,
         public ?string $reason = null,

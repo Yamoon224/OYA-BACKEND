@@ -18,17 +18,17 @@ final class CloseBooking
         private readonly ApplyTransition $apply,
     ) {}
 
-    public function complete(Actor $actor, int $bookingId): Booking
+    public function complete(Actor $actor, string $bookingId): Booking
     {
         return $this->close($actor, $bookingId, BookingStatus::Completed);
     }
 
-    public function noShow(Actor $actor, int $bookingId): Booking
+    public function noShow(Actor $actor, string $bookingId): Booking
     {
         return $this->close($actor, $bookingId, BookingStatus::NoShow);
     }
 
-    private function close(Actor $actor, int $bookingId, BookingStatus $outcome): Booking
+    private function close(Actor $actor, string $bookingId, BookingStatus $outcome): Booking
     {
         return $this->locked->run($bookingId, function (Booking $booking) use ($actor, $outcome): Booking {
             LockedBooking::assertAccess($actor, $booking, asStaff: true);

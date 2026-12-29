@@ -9,38 +9,38 @@ use Illuminate\Support\Facades\DB;
 
 final class DatabaseNotificationStore implements NotificationStore
 {
-    public function registerDevice(int $userId, string $token, string $platform): void
+    public function registerDevice(string $userId, string $token, string $platform): void
     {
         // A device belongs to whoever signed in on it last.
         DB::table('device_tokens')->upsert(
             [['user_id' => $userId, 'token' => $token, 'platform' => $platform]], ['token'], ['user_id', 'platform']);
     }
 
-    public function removeDevice(int $userId, string $token): void
+    public function removeDevice(string $userId, string $token): void
     {
         DB::table('device_tokens')->where('user_id', $userId)->where('token', $token)->delete();
     }
 
-    public function deviceTokens(int $userId): array
+    public function deviceTokens(string $userId): array
     {
         return array_values(DB::table('device_tokens')->where('user_id', $userId)->pluck('token')
             ->map(fn (mixed $t): string => (string) $t)->all());
     }
 
-    public function forgetUser(int $userId): void
+    public function forgetUser(string $userId): void
     {
         DB::table('device_tokens')->where('user_id', $userId)->delete();
         DB::table('notification_preferences')->where('user_id', $userId)->delete();
     }
 
-    public function preferences(int $userId): array
+    public function preferences(string $userId): array
     {
         $row = DB::table('notification_preferences')->where('user_id', $userId)->first();
 
         return ['push' => (bool) ($row->push ?? true), 'reminders' => (bool) ($row->reminders ?? true)];
     }
 
-    public function savePreferences(int $userId, array $preferences): void
+    public function savePreferences(string $userId, array $preferences): void
     {
         DB::table('notification_preferences')->updateOrInsert(['user_id' => $userId], $preferences);
     }
@@ -62,7 +62,7 @@ final class DatabaseNotificationStore implements NotificationStore
         DB::table('notification_templates')->where('key', $key)->delete();
     }
 
-    public function claimReminder(int $bookingId): bool
+    public function claimReminder(string $bookingId): bool
     {
         return DB::table('reminder_log')->insertOrIgnore(['booking_id' => $bookingId]) === 1;
     }

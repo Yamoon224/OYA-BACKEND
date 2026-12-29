@@ -2,6 +2,7 @@
 
 use App\Modules\Identity\Contracts\Role;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
@@ -9,7 +10,7 @@ beforeEach(function () {
 });
 
 /** @return array<string, mixed> */
-function resourceBody(int $establishmentId): array
+function resourceBody(string $establishmentId): array
 {
     return [
         'establishment_id' => $establishmentId, 'name' => 'Studio', 'type' => 'room', 'mode' => 'slot', 'capacity' => 4,
@@ -55,6 +56,31 @@ it('re-encodes photos and refuses files that are not images', function () {
     $files = Storage::disk('public')->allFiles();
     expect($files)->toHaveCount(1)->and($files[0])->toEndWith('.webp')
         ->and(getimagesizefromstring(Storage::disk('public')->get($files[0]))[0])->toBe(1600);
+});
+
+it('accepts panoramas and 3D models, and serves them for published resources only', function () {
+    Storage::fake('public');
+    $resource = makeResource();
+    actingAsUser(makeUser(Role::Manager, [$resource->establishment_id]));
+    $url = "/api/v1/admin/resources/{$resource->id}/views";
+    $glb = 'glTF'.pack('VV', 2, 12);
+
+    $this->postJson($url, ['kind' => 'panorama', 'file' => UploadedFile::fake()->image('square.png', 800, 800)])
+        ->assertStatus(422)->assertJsonPath('code', 'invalid_panorama');
+    $this->postJson($url, ['kind' => 'model', 'file' => UploadedFile::fake()->createWithContent('a.glb', 'not a model')])
+        ->assertStatus(422)->assertJsonPath('code', 'invalid_model');
+    $this->postJson($url, ['kind' => 'panorama', 'file' => UploadedFile::fake()->image('room.png', 800, 400)])->assertCreated();
+    $id = $this->postJson($url, ['kind' => 'model', 'label' => 'Plan', 'file' => UploadedFile::fake()->createWithContent('a.glb', $glb)])
+        ->assertCreated()->json('data.id');
+
+    $this->getJson("/api/v1/resources/{$resource->id}")->assertJsonCount(2, 'data.views');
+    $this->get("/api/v1/resources/{$resource->id}/views/{$id}")->assertOk()->assertHeader('Content-Type', 'model/gltf-binary');
+
+    $this->deleteJson("{$url}/{$id}")->assertNoContent();
+    expect(Storage::disk('public')->allFiles())->toHaveCount(1);
+
+    DB::table('resources')->where('id', $resource->id)->update(['published' => false]);
+    $this->getJson("/api/v1/resources/{$resource->id}/views/{$id}")->assertNotFound();
 });
 
 it('replaces the opening hours and refuses overlapping ones', function () {

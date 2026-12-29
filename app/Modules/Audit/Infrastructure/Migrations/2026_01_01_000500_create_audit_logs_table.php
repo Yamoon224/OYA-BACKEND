@@ -9,11 +9,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('audit_logs', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('actor_id')->nullable()->index();
+            $table->uuid('id')->primary();
+            $table->uuid('actor_id')->nullable()->index();
             $table->string('action', 60);
             $table->string('subject_type', 40);
-            $table->unsignedBigInteger('subject_id');
+            $table->uuid('subject_id');
             $table->json('context')->nullable();
             $table->string('ip_address', 45)->nullable();
             $table->dateTime('created_at');

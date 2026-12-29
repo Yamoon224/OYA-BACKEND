@@ -34,7 +34,7 @@ $response = $kernel->handle(Request::create('/api/v1/bookings', 'POST', server: 
     'HTTP_IDEMPOTENCY_KEY' => $key,
     'CONTENT_TYPE' => 'application/json',
 ], content: json_encode([
-    'resource_id' => (int) $resourceId,
+    'resource_id' => (string) $resourceId,
     'party_size' => 1,
     'starts_at' => (new DateTimeImmutable('+2 days 10:00 UTC'))->format(DATE_ATOM),
 ])));

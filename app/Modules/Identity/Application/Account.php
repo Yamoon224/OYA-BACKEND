@@ -8,9 +8,9 @@ use App\Modules\Identity\Contracts\Role;
 
 final readonly class Account
 {
-    /** @param list<int> $establishmentIds */
+    /** @param list<string> $establishmentIds */
     public function __construct(
-        public int $id,
+        public string $id,
         public string $name,
         public string $email,
         public ?string $phone,

@@ -12,5 +12,5 @@ interface PersonalDataSource
     public function section(): string;
 
     /** @return list<array<string, mixed>> */
-    public function exportFor(int $userId): array;
+    public function exportFor(string $userId): array;
 }

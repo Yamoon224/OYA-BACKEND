@@ -6,12 +6,14 @@ namespace App\Modules\Audit\Infrastructure;
 
 use App\Modules\Audit\Application\AuditTrail;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 final class DatabaseAuditTrail implements AuditTrail
 {
-    public function record(?int $actorId, string $action, string $subjectType, int $subjectId, array $context = []): void
+    public function record(?string $actorId, string $action, string $subjectType, string $subjectId, array $context = []): void
     {
         DB::table('audit_logs')->insert([
+            'id' => (string) Str::uuid7(),
             'actor_id' => $actorId,
             'action' => $action,
             'subject_type' => $subjectType,

@@ -11,9 +11,9 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 final class BackofficeAlert implements ShouldBroadcast
 {
     public function __construct(
-        public readonly int $establishmentId,
+        public readonly string $establishmentId,
         public readonly string $type,
-        public readonly int $bookingId,
+        public readonly string $bookingId,
         public readonly string $number,
     ) {}
 

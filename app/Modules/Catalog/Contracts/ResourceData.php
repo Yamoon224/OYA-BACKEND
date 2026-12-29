@@ -7,8 +7,8 @@ namespace App\Modules\Catalog\Contracts;
 final readonly class ResourceData
 {
     public function __construct(
-        public int $id,
-        public int $establishmentId,
+        public string $id,
+        public string $establishmentId,
         public string $name,
         public BookingMode $mode,
         public int $capacity,

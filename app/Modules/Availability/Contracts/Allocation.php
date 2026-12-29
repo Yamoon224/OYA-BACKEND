@@ -13,7 +13,7 @@ final readonly class Allocation
      * @param  int  $units  number of billable units: 1 slot, or a number of days
      */
     public function __construct(
-        public int $id,
+        public string $id,
         public DateTimeImmutable $startsAt,
         public DateTimeImmutable $endsAt,
         public ?DateTimeImmutable $expiresAt,

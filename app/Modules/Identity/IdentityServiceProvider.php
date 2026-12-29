@@ -12,6 +12,7 @@ use App\Modules\Identity\Contracts\PersonalDataSource;
 use App\Modules\Identity\Contracts\UserDirectory;
 use App\Modules\Identity\Infrastructure\AuthCurrentActor;
 use App\Modules\Identity\Infrastructure\EloquentAccounts;
+use App\Modules\Identity\Infrastructure\Models\PersonalAccessToken;
 use App\Modules\Identity\Infrastructure\TotpTwoFactor;
 use App\Modules\Identity\Presentation\CreateAdminCommand;
 use App\Modules\Identity\Presentation\EnsureRole;
@@ -22,6 +23,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\Sanctum;
 
 final class IdentityServiceProvider extends ServiceProvider
 {
@@ -37,6 +39,7 @@ final class IdentityServiceProvider extends ServiceProvider
     public function boot(Router $router): void
     {
         $this->loadMigrationsFrom(__DIR__.'/Infrastructure/Migrations');
+        Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
         $router->aliasMiddleware('role', EnsureRole::class);
         $this->commands([CreateAdminCommand::class]);
 

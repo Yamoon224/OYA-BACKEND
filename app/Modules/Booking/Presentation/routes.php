@@ -8,7 +8,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('me/bookings', [ClientBookingController::class, 'index']);
     Route::post('bookings', [ClientBookingController::class, 'store'])->middleware('throttle:booking');
 
-    Route::prefix('bookings/{id}')->whereNumber('id')->group(function () {
+    Route::prefix('bookings/{id}')->whereUuid('id')->group(function () {
         Route::get('/', [ClientBookingController::class, 'show']);
         Route::post('cancel', [ClientBookingController::class, 'cancel']);
         Route::post('reschedule', [ClientBookingController::class, 'reschedule']);
@@ -18,7 +18,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/', [AdminBookingController::class, 'index']);
         Route::post('/', [AdminBookingController::class, 'store']);
 
-        Route::prefix('{id}')->whereNumber('id')->group(function () {
+        Route::prefix('{id}')->whereUuid('id')->group(function () {
             Route::get('/', [AdminBookingController::class, 'show']);
             Route::post('confirm', [AdminBookingController::class, 'confirm']);
             Route::post('reject', [AdminBookingController::class, 'reject']);

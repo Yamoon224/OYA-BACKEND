@@ -36,7 +36,7 @@ final class RescheduleBooking
 
     public function handle(
         Actor $actor,
-        int $bookingId,
+        string $bookingId,
         ?DateTimeImmutable $startsAt,
         ?string $startDate,
         ?string $endDate,

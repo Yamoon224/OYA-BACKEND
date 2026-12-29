@@ -7,7 +7,7 @@ namespace App\Modules\Catalog\Application;
 interface CatalogAdmin
 {
     /**
-     * @param  list<int>|null  $scope  establishments of the reader, null means all
+     * @param  list<string>|null  $scope  establishments of the reader, null means all
      * @return list<array<string, mixed>>
      */
     public function establishments(?array $scope): array;
@@ -16,27 +16,32 @@ interface CatalogAdmin
      * @param  array<string, mixed>  $attributes
      * @return array<string, mixed>
      */
-    public function saveEstablishment(?int $id, array $attributes): array;
+    public function saveEstablishment(?string $id, array $attributes): array;
 
     /**
-     * @param  list<int>|null  $scope
+     * @param  list<string>|null  $scope
      * @return list<array<string, mixed>>
      */
     public function resources(?array $scope): array;
 
     /** @return array<string, mixed>|null */
-    public function resource(int $id): ?array;
+    public function resource(string $id): ?array;
 
     /**
      * @param  array<string, mixed>  $attributes
      * @return array<string, mixed>
      */
-    public function saveResource(?int $id, array $attributes): array;
+    public function saveResource(?string $id, array $attributes): array;
 
-    public function establishmentOf(int $resourceId): ?int;
+    public function establishmentOf(string $resourceId): ?int;
 
-    /** @return array{id: int, url: string} */
-    public function addPhoto(int $resourceId, string $contents): array;
+    /** @return array{id: string, url: string} */
+    public function addPhoto(string $resourceId, string $contents): array;
 
-    public function deletePhoto(int $resourceId, int $photoId): bool;
+    public function deletePhoto(string $resourceId, string $photoId): bool;
+
+    /** @return array{id: string, kind: string, label: string|null, url: string} */
+    public function addView(string $resourceId, string $kind, string $contents, ?string $label): array;
+
+    public function deleteView(string $resourceId, string $viewId): bool;
 }

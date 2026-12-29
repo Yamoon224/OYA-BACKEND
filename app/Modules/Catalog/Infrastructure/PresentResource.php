@@ -7,6 +7,7 @@ namespace App\Modules\Catalog\Infrastructure;
 use App\Modules\Catalog\Infrastructure\Models\Establishment;
 use App\Modules\Catalog\Infrastructure\Models\Resource;
 use App\Modules\Catalog\Infrastructure\Models\ResourcePhoto;
+use App\Modules\Catalog\Infrastructure\Models\ResourceView;
 
 final class PresentResource
 {
@@ -25,6 +26,7 @@ final class PresentResource
             'auto_confirm' => $resource->auto_confirm,
             'cancellation_hours' => $resource->cancellation_hours,
             'photos' => array_values($resource->photos->map(fn (ResourcePhoto $p): array => ['id' => $p->id, 'url' => $p->url()])->all()),
+            'views' => array_values($resource->views->map(self::view(...))->all()),
             'establishment' => self::establishment($resource->establishment),
         ];
     }
@@ -41,6 +43,12 @@ final class PresentResource
             'max_horizon_days' => $resource->max_horizon_days,
             'published' => $resource->published,
         ];
+    }
+
+    /** @return array{id: string, kind: string, label: string|null, url: string} */
+    public static function view(ResourceView $view): array
+    {
+        return ['id' => $view->id, 'kind' => $view->kind, 'label' => $view->label, 'url' => $view->url()];
     }
 
     /** @return array<string, mixed> */

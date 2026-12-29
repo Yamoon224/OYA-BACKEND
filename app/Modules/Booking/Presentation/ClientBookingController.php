@@ -35,7 +35,7 @@ final class ClientBookingController
         ]);
     }
 
-    public function show(int $id): JsonResponse
+    public function show(string $id): JsonResponse
     {
         $booking = $this->bookings->find($id) ?? throw DomainException::notFound();
         LockedBooking::assertAccess($this->actor->get(), $booking, asStaff: false);
@@ -50,7 +50,7 @@ final class ClientBookingController
         return new JsonResponse(['data' => PresentBooking::one($result['booking'])], $result['replayed'] ? 200 : 201);
     }
 
-    public function cancel(Request $request, CancelBooking $cancel, int $id): JsonResponse
+    public function cancel(Request $request, CancelBooking $cancel, string $id): JsonResponse
     {
         $data = $request->validate(['reason' => ['nullable', 'string', 'max:500']]);
         $booking = $cancel->handle($this->actor->get(), $id, $data['reason'] ?? null, asStaff: false);
@@ -58,7 +58,7 @@ final class ClientBookingController
         return new JsonResponse(['data' => PresentBooking::one($booking)]);
     }
 
-    public function reschedule(Request $request, RescheduleBooking $reschedule, int $id): JsonResponse
+    public function reschedule(Request $request, RescheduleBooking $reschedule, string $id): JsonResponse
     {
         $data = $request->validate(BookingInput::periodRules());
         $booking = $reschedule->handle(

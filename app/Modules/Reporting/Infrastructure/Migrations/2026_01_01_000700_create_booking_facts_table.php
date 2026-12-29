@@ -9,9 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('booking_facts', function (Blueprint $table) {
-            $table->unsignedBigInteger('booking_id')->primary();
-            $table->unsignedBigInteger('establishment_id');
-            $table->unsignedBigInteger('resource_id');
+            $table->uuid('booking_id')->primary();
+            $table->uuid('establishment_id');
+            $table->uuid('resource_id');
             $table->string('resource_name');
             $table->string('status', 20);
             $table->dateTime('starts_at');

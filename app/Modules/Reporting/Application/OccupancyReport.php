@@ -17,7 +17,7 @@ final class OccupancyReport
     ) {}
 
     /**
-     * @param  list<int>|null  $establishmentIds
+     * @param  list<string>|null  $establishmentIds
      * @return list<array<string, mixed>>
      */
     public function handle(string $fromDate, string $toDate, ?array $establishmentIds): array

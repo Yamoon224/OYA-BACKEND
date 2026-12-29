@@ -11,7 +11,7 @@ final class CountOpenMinutes implements OpeningHours
 {
     public function __construct(private readonly AvailabilityStore $store) {}
 
-    public function openMinutes(int $resourceId, string $fromDate, string $toDate): int
+    public function openMinutes(string $resourceId, string $fromDate, string $toDate): int
     {
         $perWeekday = array_fill(1, 7, 0);
 

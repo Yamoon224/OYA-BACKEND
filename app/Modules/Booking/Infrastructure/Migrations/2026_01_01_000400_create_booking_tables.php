@@ -9,16 +9,16 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('bookings', function (Blueprint $table) {
-            $table->id();
+            $table->uuid('id')->primary();
             $table->string('number', 16)->unique();
-            $table->unsignedBigInteger('client_id')->nullable()->index();
+            $table->uuid('client_id')->nullable()->index();
             $table->string('customer_name', 120)->nullable();
             $table->string('customer_phone', 30)->nullable();
-            $table->unsignedBigInteger('resource_id');
+            $table->uuid('resource_id');
             $table->string('resource_name');
-            $table->unsignedBigInteger('establishment_id');
+            $table->uuid('establishment_id');
             $table->string('timezone', 64);
-            $table->unsignedBigInteger('allocation_id');
+            $table->uuid('allocation_id');
             $table->dateTime('starts_at');
             $table->dateTime('ends_at');
             $table->unsignedInteger('party_size');
@@ -40,11 +40,11 @@ return new class extends Migration
         });
 
         Schema::create('booking_transitions', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('booking_id')->constrained();
+            $table->uuid('id')->primary();
+            $table->foreignUuid('booking_id')->constrained();
             $table->string('from_status', 20)->nullable();
             $table->string('to_status', 20);
-            $table->unsignedBigInteger('actor_id')->nullable();
+            $table->uuid('actor_id')->nullable();
             $table->string('reason', 500)->nullable();
             $table->dateTime('created_at');
         });

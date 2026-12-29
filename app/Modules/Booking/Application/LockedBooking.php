@@ -30,7 +30,7 @@ final class LockedBooking
      * @param  Closure(Booking): T  $change
      * @return T
      */
-    public function run(int $bookingId, Closure $change): mixed
+    public function run(string $bookingId, Closure $change): mixed
     {
         return $this->db->transaction(function () use ($bookingId, $change): mixed {
             $resourceId = $this->bookings->find($bookingId)->resourceId ?? throw DomainException::notFound();

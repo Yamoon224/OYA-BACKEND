@@ -9,13 +9,13 @@ use DateTimeImmutable;
 final readonly class NewBooking
 {
     public function __construct(
-        public int $resourceId,
+        public string $resourceId,
         public int $partySize,
         public string $idempotencyKey,
         public ?DateTimeImmutable $startsAt = null,
         public ?string $startDate = null,
         public ?string $endDate = null,
-        public ?int $clientId = null,
+        public ?string $clientId = null,
         public ?string $customerName = null,
         public ?string $customerPhone = null,
     ) {}

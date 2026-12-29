@@ -18,7 +18,7 @@ final class DeleteAccount
         private readonly ConnectionInterface $db,
     ) {}
 
-    public function handle(int $userId, string $password): void
+    public function handle(string $userId, string $password): void
     {
         $account = $this->accounts->find($userId) ?? throw DomainException::notFound();
 

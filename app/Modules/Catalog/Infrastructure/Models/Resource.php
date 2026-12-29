@@ -7,13 +7,14 @@ namespace App\Modules\Catalog\Infrastructure\Models;
 use App\Modules\Catalog\Contracts\BookingMode;
 use App\Modules\Catalog\Contracts\ResourceData;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * @property int $id
- * @property int $establishment_id
+ * @property string $id
+ * @property string $establishment_id
  * @property string $name
  * @property string $type
  * @property string|null $description
@@ -31,9 +32,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $published
  * @property-read Establishment $establishment
  * @property-read Collection<int, ResourcePhoto> $photos
+ * @property-read Collection<int, ResourceView> $views
  */
 class Resource extends Model
 {
+    use HasUuids;
+
     protected $fillable = [
         'establishment_id', 'name', 'type', 'description', 'mode', 'capacity', 'is_exclusive',
         'duration_minutes', 'buffer_minutes', 'price_amount', 'currency', 'auto_confirm',
@@ -60,6 +64,12 @@ class Resource extends Model
     public function photos(): HasMany
     {
         return $this->hasMany(ResourcePhoto::class)->orderBy('id');
+    }
+
+    /** @return HasMany<ResourceView, $this> */
+    public function views(): HasMany
+    {
+        return $this->hasMany(ResourceView::class)->orderBy('id');
     }
 
     public function toData(): ResourceData

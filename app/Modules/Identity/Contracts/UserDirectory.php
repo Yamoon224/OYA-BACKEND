@@ -6,11 +6,11 @@ namespace App\Modules\Identity\Contracts;
 
 interface UserDirectory
 {
-    public function contact(int $userId): ?Contact;
+    public function contact(string $userId): ?Contact;
 
     /**
-     * @param  list<int>  $userIds
-     * @return array<int, Contact> keyed by user id
+     * @param  list<string>  $userIds
+     * @return array<string, Contact> keyed by user id
      */
     public function contacts(array $userIds): array;
 }

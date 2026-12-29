@@ -13,37 +13,37 @@ interface Accounts
     /** Returns null for an unknown e-mail, a wrong password or a disabled account. */
     public function verify(string $email, string $password): ?Account;
 
-    public function checkPassword(int $userId, string $password): bool;
+    public function checkPassword(string $userId, string $password): bool;
 
-    public function find(int $userId): ?Account;
+    public function find(string $userId): ?Account;
 
-    public function issueToken(int $userId): string;
+    public function issueToken(string $userId): string;
 
     /** Returns false when the current request is not authenticated by a token. */
     public function revokeCurrentToken(): bool;
 
     /** @param array{name?: string, phone?: string|null, marketing_consent?: bool} $changes */
-    public function updateProfile(int $userId, array $changes): Account;
+    public function updateProfile(string $userId, array $changes): Account;
 
-    public function changePassword(int $userId, string $password): void;
+    public function changePassword(string $userId, string $password): void;
 
-    public function sendVerification(int $userId): void;
+    public function sendVerification(string $userId): void;
 
     /** Returns false when the link does not match the account. */
-    public function markVerified(int $userId, string $emailHash): bool;
+    public function markVerified(string $userId, string $emailHash): bool;
 
     public function sendResetLink(string $email): void;
 
     public function resetPassword(string $email, string $token, string $password): bool;
 
-    public function delete(int $userId): void;
+    public function delete(string $userId): void;
 
     /** @return array{items: list<Account>, total: int} internal users only */
     public function staff(int $page, int $perPage): array;
 
-    /** @param list<int> $establishmentIds */
+    /** @param list<string> $establishmentIds */
     public function createStaff(string $name, string $email, Role $role, array $establishmentIds): Account;
 
-    /** @param list<int> $establishmentIds */
-    public function updateAccess(int $userId, Role $role, array $establishmentIds, bool $disabled): Account;
+    /** @param list<string> $establishmentIds */
+    public function updateAccess(string $userId, Role $role, array $establishmentIds, bool $disabled): Account;
 }

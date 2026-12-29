@@ -6,10 +6,10 @@ namespace App\Modules\Identity\Contracts;
 
 final readonly class UserAccessChanged
 {
-    /** @param list<int> $establishmentIds */
+    /** @param list<string> $establishmentIds */
     public function __construct(
-        public int $actorId,
-        public int $userId,
+        public string $actorId,
+        public string $userId,
         public Role $role,
         public array $establishmentIds,
         public bool $disabled,

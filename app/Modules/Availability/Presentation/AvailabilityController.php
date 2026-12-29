@@ -15,7 +15,7 @@ final class AvailabilityController
 {
     private const MAX_DAYS = 42;
 
-    public function __invoke(Request $request, AvailabilityReader $availability, int $id): JsonResponse
+    public function __invoke(Request $request, AvailabilityReader $availability, string $id): JsonResponse
     {
         /** @var array{from: string, to: string, party_size?: int|string} $data */
         $data = $request->validate([

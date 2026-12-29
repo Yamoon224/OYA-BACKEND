@@ -88,7 +88,7 @@ final class AuthController
     }
 
     /** Opened from the e-mail: the signature is the proof, no session is needed. */
-    public function verifyEmail(int $id, string $hash): RedirectResponse
+    public function verifyEmail(string $id, string $hash): RedirectResponse
     {
         $ok = $this->accounts->markVerified($id, $hash);
 

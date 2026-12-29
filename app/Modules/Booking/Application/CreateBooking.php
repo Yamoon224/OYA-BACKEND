@@ -105,7 +105,7 @@ final class CreateBooking
             );
 
             $this->bookings->add($booking);
-            $id = (int) $booking->id;
+            $id = (string) $booking->id;
             $this->bookings->recordTransition($id, null, $booking->status(), $actor->userId, null);
             $this->events->dispatch(new BookingCreated($id, $actor->userId, $booking->status()));
 

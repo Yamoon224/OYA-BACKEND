@@ -18,14 +18,14 @@ final class SearchController
         $data = $request->validate([
             'date' => ['required', 'date_format:Y-m-d'],
             'party_size' => ['integer', 'min:1'],
-            'establishment_id' => ['integer'],
+            'establishment_id' => ['uuid'],
             'type' => ['string', 'max:50'],
         ]);
         $partySize = (int) ($data['party_size'] ?? 1);
         $results = [];
 
         $candidates = $catalog->published(
-            isset($data['establishment_id']) ? (int) $data['establishment_id'] : null,
+            isset($data['establishment_id']) ? (string) $data['establishment_id'] : null,
             $data['type'] ?? null,
             $partySize,
             50,

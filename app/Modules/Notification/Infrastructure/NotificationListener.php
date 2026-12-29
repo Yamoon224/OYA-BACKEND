@@ -40,14 +40,14 @@ final class NotificationListener
         $events->listen(AccountDeleting::class, fn (AccountDeleting $e) => app(NotificationStore::class)->forgetUser($e->userId));
     }
 
-    private function notify(int $bookingId, string $template, ?string $reason = null): void
+    private function notify(string $bookingId, string $template, ?string $reason = null): void
     {
         foreach (app(BookingMessenger::class)->channelNames() as $channel) {
             $this->safely(fn () => SendBookingNotification::dispatch($bookingId, $template, $channel, $reason));
         }
     }
 
-    private function alert(int $bookingId, string $type): void
+    private function alert(string $bookingId, string $type): void
     {
         $booking = app(BookingDirectory::class)->summary($bookingId);
 

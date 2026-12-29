@@ -31,7 +31,7 @@ final class BookingInput
         }
 
         $rules = [
-            'resource_id' => ['required', 'integer'],
+            'resource_id' => ['required', 'uuid'],
             'party_size' => ['required', 'integer', 'min:1'],
             ...self::periodRules(),
         ];
@@ -45,13 +45,13 @@ final class BookingInput
         $data = $request->validate($rules);
 
         return new NewBooking(
-            resourceId: (int) $data['resource_id'],
+            resourceId: (string) $data['resource_id'],
             partySize: (int) $data['party_size'],
             idempotencyKey: $key,
             startsAt: isset($data['starts_at']) ? new DateTimeImmutable($data['starts_at']) : null,
             startDate: $data['start_date'] ?? null,
             endDate: $data['end_date'] ?? null,
-            clientId: isset($data['client_id']) ? (int) $data['client_id'] : null,
+            clientId: isset($data['client_id']) ? (string) $data['client_id'] : null,
             customerName: $data['customer_name'] ?? null,
             customerPhone: $data['customer_phone'] ?? null,
         );

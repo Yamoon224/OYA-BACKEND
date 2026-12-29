@@ -14,7 +14,7 @@ final class TotpTwoFactor implements TwoFactor
 {
     public function __construct(private readonly Google2FA $totp) {}
 
-    public function setup(int $userId): array
+    public function setup(string $userId): array
     {
         $user = User::query()->findOrFail($userId);
 
@@ -32,7 +32,7 @@ final class TotpTwoFactor implements TwoFactor
         ];
     }
 
-    public function confirm(int $userId, string $code): ?array
+    public function confirm(string $userId, string $code): ?array
     {
         $user = User::query()->findOrFail($userId);
 
@@ -48,7 +48,7 @@ final class TotpTwoFactor implements TwoFactor
         return $codes;
     }
 
-    public function verify(int $userId, string $code): bool
+    public function verify(string $userId, string $code): bool
     {
         $user = User::query()->findOrFail($userId);
 

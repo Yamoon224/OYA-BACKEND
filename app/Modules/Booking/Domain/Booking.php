@@ -14,16 +14,16 @@ use DateTimeImmutable;
 final class Booking
 {
     public function __construct(
-        public ?int $id,
+        public ?string $id,
         public readonly string $number,
-        public readonly ?int $clientId,
+        public readonly ?string $clientId,
         public readonly ?string $customerName,
         public readonly ?string $customerPhone,
-        public readonly int $resourceId,
+        public readonly string $resourceId,
         public readonly string $resourceName,
-        public readonly int $establishmentId,
+        public readonly string $establishmentId,
         public readonly string $timezone,
-        public int $allocationId,
+        public string $allocationId,
         public DateTimeImmutable $startsAt,
         public DateTimeImmutable $endsAt,
         public readonly int $partySize,

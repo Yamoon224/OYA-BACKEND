@@ -9,7 +9,7 @@ use DateTimeImmutable;
 /** Read access for the other modules. */
 interface BookingDirectory
 {
-    public function summary(int $bookingId): ?BookingSummary;
+    public function summary(string $bookingId): ?BookingSummary;
 
     /** @return list<BookingSummary> */
     public function confirmedStartingBetween(DateTimeImmutable $from, DateTimeImmutable $to): array;

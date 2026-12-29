@@ -15,6 +15,7 @@ use DateTimeZone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 final class EloquentBookingRepository implements BookingRepository
 {
@@ -39,12 +40,12 @@ final class EloquentBookingRepository implements BookingRepository
         BookingRecord::query()->findOrFail($booking->id)->update($this->attributes($booking));
     }
 
-    public function find(int $id): ?Booking
+    public function find(string $id): ?Booking
     {
         return $this->map(BookingRecord::query()->find($id));
     }
 
-    public function findForUpdate(int $id): ?Booking
+    public function findForUpdate(string $id): ?Booking
     {
         return $this->map(BookingRecord::query()->lockForUpdate()->find($id));
     }
@@ -57,9 +58,10 @@ final class EloquentBookingRepository implements BookingRepository
             ->first());
     }
 
-    public function recordTransition(int $bookingId, ?BookingStatus $from, BookingStatus $to, ?int $actorId, ?string $reason): void
+    public function recordTransition(string $bookingId, ?BookingStatus $from, BookingStatus $to, ?string $actorId, ?string $reason): void
     {
         DB::table('booking_transitions')->insert([
+            'id' => (string) Str::uuid7(),
             'booking_id' => $bookingId,
             'from_status' => $from?->value,
             'to_status' => $to->value,
@@ -77,7 +79,7 @@ final class EloquentBookingRepository implements BookingRepository
             ->orderBy('expires_at')
             ->limit($limit)
             ->pluck('id')
-            ->map(fn (mixed $id): int => (int) $id)
+            ->map(fn (mixed $id): string => (string) $id)
             ->all());
     }
 
@@ -90,7 +92,7 @@ final class EloquentBookingRepository implements BookingRepository
             ->get()->map(fn (BookingRecord $r): Booking => $this->toBooking($r))->all());
     }
 
-    public function activeOverlapping(int $establishmentId, ?int $resourceId, DateTimeImmutable $from, DateTimeImmutable $to): array
+    public function activeOverlapping(string $establishmentId, ?string $resourceId, DateTimeImmutable $from, DateTimeImmutable $to): array
     {
         return array_values(BookingRecord::query()
             ->where('establishment_id', $establishmentId)
@@ -102,7 +104,7 @@ final class EloquentBookingRepository implements BookingRepository
             ->get()->map(fn (BookingRecord $r): Booking => $this->toBooking($r))->all());
     }
 
-    public function anonymizeClient(int $clientId): void
+    public function anonymizeClient(string $clientId): void
     {
         BookingRecord::query()->where('client_id', $clientId)
             ->update(['client_id' => null, 'customer_name' => 'Client supprimé', 'customer_phone' => null]);

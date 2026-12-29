@@ -14,24 +14,24 @@ interface BookingRepository
 
     public function save(Booking $booking): void;
 
-    public function find(int $id): ?Booking;
+    public function find(string $id): ?Booking;
 
-    public function findForUpdate(int $id): ?Booking;
+    public function findForUpdate(string $id): ?Booking;
 
     public function findByIdempotencyKey(int $createdBy, string $key): ?Booking;
 
-    public function recordTransition(int $bookingId, ?BookingStatus $from, BookingStatus $to, ?int $actorId, ?string $reason): void;
+    public function recordTransition(string $bookingId, ?BookingStatus $from, BookingStatus $to, ?string $actorId, ?string $reason): void;
 
-    /** @return list<int> pending bookings whose hold has run out */
+    /** @return list<string> pending bookings whose hold has run out */
     public function dueForExpiry(DateTimeImmutable $now, int $limit): array;
 
     /** @return list<Booking> */
     public function confirmedStartingBetween(DateTimeImmutable $from, DateTimeImmutable $to): array;
 
     /** @return list<Booking> pending or confirmed bookings touching the window */
-    public function activeOverlapping(int $establishmentId, ?int $resourceId, DateTimeImmutable $from, DateTimeImmutable $to): array;
+    public function activeOverlapping(string $establishmentId, ?string $resourceId, DateTimeImmutable $from, DateTimeImmutable $to): array;
 
-    public function anonymizeClient(int $clientId): void;
+    public function anonymizeClient(string $clientId): void;
 
     /** @return array{items: list<Booking>, total: int} */
     public function paginate(BookingFilter $filter, int $page, int $perPage): array;

@@ -32,5 +32,7 @@ return [
     'invalid_password' => 'Mot de passe incorrect.',
     'invalid_reset_token' => 'Ce lien n’est plus valable, faites une nouvelle demande.',
     'invalid_image' => 'Ce fichier n’est pas une image acceptée.',
+    'invalid_panorama' => 'Ce fichier n’est pas un panorama 360° accepté (image deux fois plus large que haute).',
+    'invalid_model' => 'Ce fichier n’est pas un modèle 3D au format GLB.',
     'closure_has_bookings' => 'Des réservations existent sur cette période, traitez-les ou confirmez la fermeture.',
 ];

@@ -17,13 +17,13 @@ final class ReportController
         $data = $request->validate([
             'from' => ['required', 'date_format:Y-m-d'],
             'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from', 'before:'.date('Y-m-d', strtotime($request->string('from').' +1 year') ?: time())],
-            'establishment_id' => ['integer'],
+            'establishment_id' => ['uuid'],
             'format' => ['in:json,csv'],
         ]);
         $scope = $actor->get()->establishmentScope();
 
         if (isset($data['establishment_id'])) {
-            $requested = (int) $data['establishment_id'];
+            $requested = (string) $data['establishment_id'];
             $scope = $scope === null || in_array($requested, $scope, true) ? [$requested] : [];
         }
 

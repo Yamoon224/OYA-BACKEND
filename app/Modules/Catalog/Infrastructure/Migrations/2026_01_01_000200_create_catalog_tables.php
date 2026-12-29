@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('establishments', function (Blueprint $table) {
-            $table->id();
+            $table->uuid('id')->primary();
             $table->string('name');
             $table->string('address')->nullable();
             $table->string('timezone', 64);
@@ -19,8 +19,8 @@ return new class extends Migration
         });
 
         Schema::create('resources', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('establishment_id')->constrained();
+            $table->uuid('id')->primary();
+            $table->foreignUuid('establishment_id')->constrained();
             $table->string('name');
             $table->string('type', 50)->index();
             $table->text('description')->nullable();

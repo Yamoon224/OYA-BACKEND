@@ -6,6 +6,7 @@ namespace App\Modules\Catalog\Presentation;
 
 use App\Modules\Catalog\Application\CatalogAdmin;
 use App\Modules\Catalog\Application\PhotoEncoder;
+use App\Modules\Catalog\Application\ViewEncoder;
 use App\Modules\Catalog\Contracts\BookingMode;
 use App\Modules\Catalog\Contracts\CatalogChanged;
 use App\Modules\Identity\Contracts\CurrentActor;
@@ -38,12 +39,12 @@ final class CatalogAdminController
         }
 
         $saved = $this->admin->saveEstablishment(null, $this->establishmentData($request));
-        $this->announce('establishment.created', 'establishment', (int) $saved['id']);
+        $this->announce('establishment.created', 'establishment', (string) $saved['id']);
 
         return new JsonResponse(['data' => $saved], 201);
     }
 
-    public function updateEstablishment(Request $request, int $id): JsonResponse
+    public function updateEstablishment(Request $request, string $id): JsonResponse
     {
         $this->assertWorksAt($id);
         $saved = $this->admin->saveEstablishment($id, $this->establishmentData($request));
@@ -57,7 +58,7 @@ final class CatalogAdminController
         return new JsonResponse(['data' => $this->admin->resources($this->actor->get()->establishmentScope())]);
     }
 
-    public function resource(int $id): JsonResponse
+    public function resource(string $id): JsonResponse
     {
         $this->assertOwns($id);
 
@@ -67,20 +68,20 @@ final class CatalogAdminController
     public function storeResource(Request $request): JsonResponse
     {
         $data = $this->resourceData($request);
-        $this->assertWorksAt((int) $data['establishment_id']);
+        $this->assertWorksAt((string) $data['establishment_id']);
         $saved = $this->admin->saveResource(null, $data);
-        $this->announce('resource.created', 'resource', (int) $saved['id']);
+        $this->announce('resource.created', 'resource', (string) $saved['id']);
 
         return new JsonResponse(['data' => $saved], 201);
     }
 
-    public function updateResource(Request $request, int $id): JsonResponse
+    public function updateResource(Request $request, string $id): JsonResponse
     {
         $establishment = $this->assertOwns($id);
         $data = $this->resourceData($request);
 
         // A resource never moves: its bookings belong to the establishment.
-        if ((int) $data['establishment_id'] !== $establishment) {
+        if ((string) $data['establishment_id'] !== $establishment) {
             throw DomainException::forbidden();
         }
 
@@ -90,7 +91,7 @@ final class CatalogAdminController
         return new JsonResponse(['data' => $saved]);
     }
 
-    public function addPhoto(Request $request, PhotoEncoder $encoder, int $id): JsonResponse
+    public function addPhoto(Request $request, PhotoEncoder $encoder, string $id): JsonResponse
     {
         $this->assertOwns($id);
         $request->validate(['photo' => ['required', 'file', 'max:5120']]);
@@ -102,7 +103,7 @@ final class CatalogAdminController
         return new JsonResponse(['data' => $photo], 201);
     }
 
-    public function deletePhoto(int $id, int $photo): Response
+    public function deletePhoto(string $id, string $photo): Response
     {
         $this->assertOwns($id);
 
@@ -111,6 +112,38 @@ final class CatalogAdminController
         }
 
         $this->announce('resource.photo_deleted', 'resource', $id);
+
+        return response()->noContent();
+    }
+
+    public function addView(Request $request, ViewEncoder $encoder, string $id): JsonResponse
+    {
+        $this->assertOwns($id);
+        /** @var array{kind: string, label?: string|null} $data */
+        $data = $request->validate([
+            'kind' => ['required', 'in:panorama,model'],
+            'label' => ['nullable', 'string', 'max:60'],
+            'file' => ['required', 'file', 'max:20480'],
+        ]);
+        /** @var UploadedFile $file */
+        $file = $request->file('file');
+        $contents = (string) $file->get();
+        $contents = $data['kind'] === 'model' ? $encoder->model($contents) : $encoder->panorama($contents);
+        $view = $this->admin->addView($id, $data['kind'], $contents, $data['label'] ?? null);
+        $this->announce('resource.view_added', 'resource', $id);
+
+        return new JsonResponse(['data' => $view], 201);
+    }
+
+    public function deleteView(string $id, string $view): Response
+    {
+        $this->assertOwns($id);
+
+        if (! $this->admin->deleteView($id, $view)) {
+            throw DomainException::notFound();
+        }
+
+        $this->announce('resource.view_deleted', 'resource', $id);
 
         return response()->noContent();
     }
@@ -131,7 +164,7 @@ final class CatalogAdminController
     private function resourceData(Request $request): array
     {
         return $request->validate([
-            'establishment_id' => ['required', 'integer', 'exists:establishments,id'],
+            'establishment_id' => ['required', 'uuid', 'exists:establishments,id'],
             'name' => ['required', 'string', 'max:150'],
             'type' => ['required', 'string', 'max:50'],
             'description' => ['nullable', 'string', 'max:5000'],
@@ -150,14 +183,14 @@ final class CatalogAdminController
         ]);
     }
 
-    private function assertWorksAt(int $establishmentId): void
+    private function assertWorksAt(string $establishmentId): void
     {
         if (! $this->actor->get()->worksAt($establishmentId)) {
             throw DomainException::notFound();
         }
     }
 
-    private function assertOwns(int $resourceId): int
+    private function assertOwns(string $resourceId): int
     {
         $establishment = $this->admin->establishmentOf($resourceId) ?? throw DomainException::notFound();
         $this->assertWorksAt($establishment);
@@ -165,7 +198,7 @@ final class CatalogAdminController
         return $establishment;
     }
 
-    private function announce(string $action, string $type, int $id): void
+    private function announce(string $action, string $type, string $id): void
     {
         $this->events->dispatch(new CatalogChanged($this->actor->get()->userId, $action, $type, $id));
     }

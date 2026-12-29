@@ -11,5 +11,5 @@ interface AvailabilityReader
      *
      * @return list<SlotView>
      */
-    public function slots(int $resourceId, string $fromDate, string $toDate, int $partySize): array;
+    public function slots(string $resourceId, string $fromDate, string $toDate, int $partySize): array;
 }

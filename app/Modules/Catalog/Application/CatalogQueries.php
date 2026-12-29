@@ -16,11 +16,14 @@ interface CatalogQueries
     public function publishedResources(array $filters, int $perPage): array;
 
     /** @return array<string, mixed>|null */
-    public function publishedResource(int $id): ?array;
+    public function publishedResource(string $id): ?array;
 
     /** @return list<array<string, mixed>> */
     public function establishments(): array;
 
     /** @return list<string> */
     public function types(): array;
+
+    /** Path, on the photo disk, of a view of a published resource. */
+    public function publishedViewPath(string $resourceId, string $viewId): ?string;
 }

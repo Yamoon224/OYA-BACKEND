@@ -16,7 +16,7 @@ final class ExportPersonalData
     ) {}
 
     /** @return array<string, mixed> */
-    public function handle(int $userId): array
+    public function handle(string $userId): array
     {
         $account = $this->accounts->find($userId) ?? throw DomainException::notFound();
         $export = ['exported_at' => date(DATE_ATOM), 'account' => $account->toArray()];

@@ -9,13 +9,13 @@ use DateTimeImmutable;
 
 final readonly class BookingFilter
 {
-    /** @param list<int>|null $establishmentIds scope of the reader, null means unrestricted */
+    /** @param list<string>|null $establishmentIds scope of the reader, null means unrestricted */
     public function __construct(
-        public ?int $clientId = null,
+        public ?string $clientId = null,
         public ?array $establishmentIds = null,
         public ?BookingStatus $status = null,
-        public ?int $establishmentId = null,
-        public ?int $resourceId = null,
+        public ?string $establishmentId = null,
+        public ?string $resourceId = null,
         public ?DateTimeImmutable $startsFrom = null,
         public ?DateTimeImmutable $startsBefore = null,
         public ?string $search = null,

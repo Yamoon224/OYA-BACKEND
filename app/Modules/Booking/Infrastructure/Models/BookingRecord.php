@@ -6,19 +6,20 @@ namespace App\Modules\Booking\Infrastructure\Models;
 
 use App\Modules\Booking\Contracts\BookingStatus;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * @property int $id
+ * @property string $id
  * @property string $number
- * @property int|null $client_id
+ * @property string|null $client_id
  * @property string|null $customer_name
  * @property string|null $customer_phone
- * @property int $resource_id
+ * @property string $resource_id
  * @property string $resource_name
- * @property int $establishment_id
+ * @property string $establishment_id
  * @property string $timezone
- * @property int $allocation_id
+ * @property string $allocation_id
  * @property CarbonImmutable $starts_at
  * @property CarbonImmutable $ends_at
  * @property int $party_size
@@ -35,6 +36,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class BookingRecord extends Model
 {
+    use HasUuids;
+
     protected $table = 'bookings';
 
     protected $guarded = ['id'];

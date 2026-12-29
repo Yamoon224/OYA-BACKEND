@@ -20,7 +20,7 @@ final class ApplyTransition
         private readonly Dispatcher $events,
     ) {}
 
-    public function __invoke(Booking $booking, BookingStatus $to, ?int $actorId, ?string $reason = null): Booking
+    public function __invoke(Booking $booking, BookingStatus $to, ?string $actorId, ?string $reason = null): Booking
     {
         $from = $booking->transitionTo($to);
 
@@ -30,7 +30,7 @@ final class ApplyTransition
             default => null,
         };
 
-        $id = (int) $booking->id;
+        $id = (string) $booking->id;
         $this->bookings->save($booking);
         $this->bookings->recordTransition($id, $from, $to, $actorId, $reason);
         $this->events->dispatch(new BookingStatusChanged($id, $actorId, $from, $to, $reason));

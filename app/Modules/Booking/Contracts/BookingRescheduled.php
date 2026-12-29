@@ -9,7 +9,7 @@ use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 final readonly class BookingRescheduled implements ShouldDispatchAfterCommit
 {
     public function __construct(
-        public int $bookingId,
-        public ?int $actorId,
+        public string $bookingId,
+        public ?string $actorId,
     ) {}
 }

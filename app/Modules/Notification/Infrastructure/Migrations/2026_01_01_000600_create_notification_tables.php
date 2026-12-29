@@ -9,13 +9,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('device_tokens', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('user_id')->index();
+            $table->uuid('id')->primary();
+            $table->uuid('user_id')->index();
             $table->string('token', 512)->unique();
             $table->string('platform', 10);
         });
         Schema::create('notification_preferences', function (Blueprint $table) {
-            $table->unsignedBigInteger('user_id')->primary();
+            $table->uuid('user_id')->primary();
             $table->boolean('push')->default(true);
             $table->boolean('reminders')->default(true);
         });
@@ -25,7 +25,7 @@ return new class extends Migration
             $table->text('body');
         });
         Schema::create('reminder_log', function (Blueprint $table) {
-            $table->unsignedBigInteger('booking_id')->primary();
+            $table->uuid('booking_id')->primary();
         });
     }
 

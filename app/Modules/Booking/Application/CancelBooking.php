@@ -19,7 +19,7 @@ final class CancelBooking
         private readonly CancellationPolicy $policy,
     ) {}
 
-    public function handle(Actor $actor, int $bookingId, ?string $reason, bool $asStaff): Booking
+    public function handle(Actor $actor, string $bookingId, ?string $reason, bool $asStaff): Booking
     {
         return $this->locked->run($bookingId, function (Booking $booking) use ($actor, $reason, $asStaff): Booking {
             LockedBooking::assertAccess($actor, $booking, $asStaff);

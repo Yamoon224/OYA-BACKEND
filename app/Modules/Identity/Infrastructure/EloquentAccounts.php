@@ -49,19 +49,19 @@ final class EloquentAccounts implements Accounts, UserDirectory
             : null;
     }
 
-    public function checkPassword(int $userId, string $password): bool
+    public function checkPassword(string $userId, string $password): bool
     {
         return $this->hasher->check($password, $this->user($userId)->getAuthPassword());
     }
 
-    public function find(int $userId): ?Account
+    public function find(string $userId): ?Account
     {
         $user = User::query()->find($userId);
 
         return $user === null ? null : $this->toAccount($user);
     }
 
-    public function contact(int $userId): ?Contact
+    public function contact(string $userId): ?Contact
     {
         $user = User::query()->find($userId);
 
@@ -79,7 +79,7 @@ final class EloquentAccounts implements Accounts, UserDirectory
         return $contacts;
     }
 
-    public function issueToken(int $userId): string
+    public function issueToken(string $userId): string
     {
         return $this->user($userId)->createToken('mobile', expiresAt: now()->addDays(60))->plainTextToken;
     }
@@ -98,7 +98,7 @@ final class EloquentAccounts implements Accounts, UserDirectory
         return true;
     }
 
-    public function updateProfile(int $userId, array $changes): Account
+    public function updateProfile(string $userId, array $changes): Account
     {
         $user = $this->user($userId);
         $user->fill($changes)->save();
@@ -106,7 +106,7 @@ final class EloquentAccounts implements Accounts, UserDirectory
         return $this->toAccount($user);
     }
 
-    public function changePassword(int $userId, string $password): void
+    public function changePassword(string $userId, string $password): void
     {
         $user = $this->user($userId);
         $user->password = $password;
@@ -115,7 +115,7 @@ final class EloquentAccounts implements Accounts, UserDirectory
         $user->tokens()->delete();
     }
 
-    public function sendVerification(int $userId): void
+    public function sendVerification(string $userId): void
     {
         $user = $this->user($userId);
 
@@ -124,7 +124,7 @@ final class EloquentAccounts implements Accounts, UserDirectory
         }
     }
 
-    public function markVerified(int $userId, string $emailHash): bool
+    public function markVerified(string $userId, string $emailHash): bool
     {
         $user = User::query()->find($userId);
 
@@ -158,7 +158,7 @@ final class EloquentAccounts implements Accounts, UserDirectory
         return $status === Password::PASSWORD_RESET;
     }
 
-    public function delete(int $userId): void
+    public function delete(string $userId): void
     {
         $user = $this->user($userId);
         $user->tokens()->delete();
@@ -190,7 +190,7 @@ final class EloquentAccounts implements Accounts, UserDirectory
         return $this->toAccount($user);
     }
 
-    public function updateAccess(int $userId, Role $role, array $establishmentIds, bool $disabled): Account
+    public function updateAccess(string $userId, Role $role, array $establishmentIds, bool $disabled): Account
     {
         $user = $this->user($userId);
         $user->role = $role;
@@ -206,17 +206,17 @@ final class EloquentAccounts implements Accounts, UserDirectory
         return $this->toAccount($user);
     }
 
-    private function user(int $userId): User
+    private function user(string $userId): User
     {
         return User::query()->findOrFail($userId);
     }
 
-    /** @param list<int> $establishmentIds */
+    /** @param list<string> $establishmentIds */
     private function assign(User $user, array $establishmentIds): void
     {
         DB::table('establishment_user')->where('user_id', $user->id)->delete();
         DB::table('establishment_user')->insert(array_map(
-            fn (int $id): array => ['user_id' => $user->id, 'establishment_id' => $id],
+            fn (string $id): array => ['user_id' => $user->id, 'establishment_id' => $id],
             array_values(array_unique($establishmentIds)),
         ));
     }

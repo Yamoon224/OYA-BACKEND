@@ -7,5 +7,5 @@ namespace App\Modules\Identity\Contracts;
 /** Dispatched inside the deletion transaction: listeners erase or anonymise their data. */
 final readonly class AccountDeleting
 {
-    public function __construct(public int $userId) {}
+    public function __construct(public string $userId) {}
 }

@@ -11,12 +11,12 @@ use Illuminate\Database\Eloquent\Builder;
 
 final class EloquentResourceCatalog implements ResourceCatalog
 {
-    public function find(int $resourceId): ?ResourceData
+    public function find(string $resourceId): ?ResourceData
     {
         return Resource::query()->with('establishment')->find($resourceId)?->toData();
     }
 
-    public function published(?int $establishmentId, ?string $type, int $partySize, int $limit): array
+    public function published(?string $establishmentId, ?string $type, int $partySize, int $limit): array
     {
         return array_values(Resource::query()
             ->with('establishment')

@@ -20,7 +20,7 @@ final class SendBookingNotification implements ShouldQueue
     public int $tries = 6;
 
     public function __construct(
-        public readonly int $bookingId,
+        public readonly string $bookingId,
         public readonly string $template,
         public readonly string $channel,
         public readonly ?string $reason = null,

@@ -17,7 +17,7 @@ final class BookingQueries implements BookingDirectory, ClosureImpact, PersonalD
 {
     public function __construct(private readonly BookingRepository $bookings) {}
 
-    public function summary(int $bookingId): ?BookingSummary
+    public function summary(string $bookingId): ?BookingSummary
     {
         $booking = $this->bookings->find($bookingId);
 
@@ -29,10 +29,10 @@ final class BookingQueries implements BookingDirectory, ClosureImpact, PersonalD
         return array_map($this->toSummary(...), $this->bookings->confirmedStartingBetween($from, $to));
     }
 
-    public function affected(int $establishmentId, ?int $resourceId, DateTimeImmutable $from, DateTimeImmutable $to): array
+    public function affected(string $establishmentId, ?string $resourceId, DateTimeImmutable $from, DateTimeImmutable $to): array
     {
         return array_map(fn (Booking $b): array => [
-            'id' => (int) $b->id,
+            'id' => (string) $b->id,
             'number' => $b->number,
             'resource_name' => $b->resourceName,
             'starts_at' => $b->startsAt->format(DATE_ATOM),
@@ -45,7 +45,7 @@ final class BookingQueries implements BookingDirectory, ClosureImpact, PersonalD
         return 'bookings';
     }
 
-    public function exportFor(int $userId): array
+    public function exportFor(string $userId): array
     {
         $items = $this->bookings->paginate(new BookingFilter(clientId: $userId), 1, 10_000)['items'];
 
@@ -64,7 +64,7 @@ final class BookingQueries implements BookingDirectory, ClosureImpact, PersonalD
     private function toSummary(Booking $b): BookingSummary
     {
         return new BookingSummary(
-            (int) $b->id, $b->number, $b->status(), $b->clientId, $b->resourceId, $b->resourceName,
+            (string) $b->id, $b->number, $b->status(), $b->clientId, $b->resourceId, $b->resourceName,
             $b->establishmentId, $b->timezone, $b->startsAt, $b->endsAt, $b->partySize, $b->priceAmount, $b->currency,
         );
     }

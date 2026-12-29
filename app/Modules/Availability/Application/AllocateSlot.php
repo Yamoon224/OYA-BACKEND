@@ -30,7 +30,7 @@ final class AllocateSlot implements SlotAllocator
         private readonly SlotGenerator $generator,
     ) {}
 
-    public function lock(int $resourceId): void
+    public function lock(string $resourceId): void
     {
         $this->store->lock($resourceId);
     }
@@ -75,12 +75,12 @@ final class AllocateSlot implements SlotAllocator
         return new Allocation($id, $period->start, $period->end, $expiresAt, $units);
     }
 
-    public function confirm(int $allocationId): void
+    public function confirm(string $allocationId): void
     {
         $this->store->clearExpiry($allocationId);
     }
 
-    public function release(int $allocationId): void
+    public function release(string $allocationId): void
     {
         $this->store->release($allocationId, CarbonImmutable::now());
     }
