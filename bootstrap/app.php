@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         then: function (): void {
             require __DIR__.'/../routes/docs.php';
+            require __DIR__.'/../routes/home.php';
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {

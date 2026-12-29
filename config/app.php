@@ -57,6 +57,9 @@ return [
     'web_url' => env('WEB_URL', 'http://localhost:3000'),
     'backoffice_url' => env('BACKOFFICE_URL', 'http://localhost:3001'),
 
+    // Shown on the landing page; the contract carries the same number.
+    'version' => '1.0.0',
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
