@@ -18,7 +18,7 @@ interface BookingRepository
 
     public function findForUpdate(string $id): ?Booking;
 
-    public function findByIdempotencyKey(int $createdBy, string $key): ?Booking;
+    public function findByIdempotencyKey(string $createdBy, string $key): ?Booking;
 
     public function recordTransition(string $bookingId, ?BookingStatus $from, BookingStatus $to, ?string $actorId, ?string $reason): void;
 

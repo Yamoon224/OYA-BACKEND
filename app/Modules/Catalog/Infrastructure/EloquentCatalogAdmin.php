@@ -54,7 +54,7 @@ final class EloquentCatalogAdmin implements CatalogAdmin
         return PresentResource::admin($resource->refresh()->load(['establishment', 'photos', 'views']));
     }
 
-    public function establishmentOf(string $resourceId): ?int
+    public function establishmentOf(string $resourceId): ?string
     {
         return Resource::query()->find($resourceId)?->establishment_id;
     }

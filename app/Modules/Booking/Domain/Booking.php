@@ -34,7 +34,7 @@ final class Booking
         public readonly int $cancellationHours,
         public readonly bool $autoConfirm,
         public ?DateTimeImmutable $expiresAt,
-        public readonly int $createdBy,
+        public readonly string $createdBy,
         public readonly string $idempotencyKey,
         public readonly string $requestHash,
     ) {}

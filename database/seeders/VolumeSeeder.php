@@ -131,7 +131,7 @@ class VolumeSeeder extends Seeder
         }
 
         // The demonstration client gets some bookings too.
-        return DB::table('users')->where('role', 'client')->get(['id', 'name', 'email', 'phone'])->all();
+        return array_values(DB::table('users')->where('role', 'client')->get(['id', 'name', 'email', 'phone'])->all());
     }
 
     /** @param list<\stdClass> $clients */
@@ -205,7 +205,7 @@ class VolumeSeeder extends Seeder
     /**
      * Free periods, none overlapping another: a third around today, the rest over four months.
      *
-     * @param  array<string, object>  $resources
+     * @param  array<string, \stdClass>  $resources
      * @return list<array{string, CarbonImmutable, CarbonImmutable}>
      */
     private function periods(array $resources, CarbonImmutable $now): array

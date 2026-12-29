@@ -33,7 +33,7 @@ interface CatalogAdmin
      */
     public function saveResource(?string $id, array $attributes): array;
 
-    public function establishmentOf(string $resourceId): ?int;
+    public function establishmentOf(string $resourceId): ?string;
 
     /** @return array{id: string, url: string} */
     public function addPhoto(string $resourceId, string $contents): array;

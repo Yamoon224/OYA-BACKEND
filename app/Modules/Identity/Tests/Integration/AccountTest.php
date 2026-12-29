@@ -31,7 +31,7 @@ it('requires a verified e-mail before booking', function () {
 });
 
 it('refuses a verification link that was tampered with', function () {
-    $this->getJson('/api/v1/auth/verify-email/1/abc')->assertForbidden();
+    $this->getJson('/api/v1/auth/verify-email/00000000-0000-7000-8000-000000000000/abc')->assertForbidden();
 });
 
 it('resets a password without revealing whether the account exists', function () {

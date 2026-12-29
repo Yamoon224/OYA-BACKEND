@@ -190,7 +190,7 @@ final class CatalogAdminController
         }
     }
 
-    private function assertOwns(string $resourceId): int
+    private function assertOwns(string $resourceId): string
     {
         $establishment = $this->admin->establishmentOf($resourceId) ?? throw DomainException::notFound();
         $this->assertWorksAt($establishment);

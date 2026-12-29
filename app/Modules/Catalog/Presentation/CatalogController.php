@@ -17,7 +17,7 @@ final class CatalogController
 
     public function index(Request $request): JsonResponse
     {
-        /** @var array{establishment_id?: int|string, type?: string, party_size?: int|string, per_page?: int|string} $filters */
+        /** @var array{establishment_id?: string, type?: string, party_size?: int|string, per_page?: int|string} $filters */
         $filters = $request->validate([
             'establishment_id' => ['uuid'],
             'type' => ['string', 'max:50'],

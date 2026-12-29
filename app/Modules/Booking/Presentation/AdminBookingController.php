@@ -132,7 +132,7 @@ final class AdminBookingController
      */
     private function present(array $bookings): array
     {
-        $contacts = $this->users->contacts(array_values(array_unique(array_filter(array_map(fn (Booking $b): ?int => $b->clientId, $bookings)))));
+        $contacts = $this->users->contacts(array_values(array_unique(array_filter(array_map(fn (Booking $b): ?string => $b->clientId, $bookings)))));
 
         return array_map(function (Booking $b) use ($contacts): array {
             $contact = $b->clientId === null ? null : ($contacts[$b->clientId] ?? null);

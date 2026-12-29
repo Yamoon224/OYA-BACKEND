@@ -50,7 +50,7 @@ final class EloquentBookingRepository implements BookingRepository
         return $this->map(BookingRecord::query()->lockForUpdate()->find($id));
     }
 
-    public function findByIdempotencyKey(int $createdBy, string $key): ?Booking
+    public function findByIdempotencyKey(string $createdBy, string $key): ?Booking
     {
         return $this->map(BookingRecord::query()
             ->where('created_by', $createdBy)

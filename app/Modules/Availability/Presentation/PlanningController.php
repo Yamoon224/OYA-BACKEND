@@ -95,7 +95,7 @@ final class PlanningController
         $result = $db->transaction(function () use ($data, $establishment, $resourceId, $from, $to, $impact, $allocator): array {
             // Blocks concurrent bookings of the affected resources until the closure is saved.
             $ids = $resourceId !== null ? [$resourceId] : array_map(
-                fn (ResourceData $r): int => $r->id, $this->catalog->published($establishment, null, 1, 1000));
+                fn (ResourceData $r): string => $r->id, $this->catalog->published($establishment, null, 1, 1000));
             sort($ids);
             array_map($allocator->lock(...), $ids);
 

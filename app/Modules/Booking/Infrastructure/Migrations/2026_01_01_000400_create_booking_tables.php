@@ -29,7 +29,7 @@ return new class extends Migration
             $table->unsignedInteger('cancellation_hours');
             $table->boolean('auto_confirm');
             $table->dateTime('expires_at')->nullable();
-            $table->unsignedBigInteger('created_by');
+            $table->uuid('created_by');
             $table->string('idempotency_key', 100);
             $table->char('request_hash', 64);
             $table->timestamps();

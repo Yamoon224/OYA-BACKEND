@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Laravel\Sanctum\PersonalAccessToken as SanctumToken;
 
 /** Sanctum's token, with a UUID key like every other table. */
-final class PersonalAccessToken extends SanctumToken
+class PersonalAccessToken extends SanctumToken
 {
     use HasUuids;
 

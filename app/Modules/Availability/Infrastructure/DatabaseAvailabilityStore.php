@@ -103,6 +103,8 @@ final class DatabaseAvailabilityStore implements AvailabilityStore
             'is_exclusive' => $exclusive,
             'expires_at' => $expiresAt === null ? null : $this->sql($expiresAt),
         ]);
+
+        return $id;
     }
 
     public function clearExpiry(string $allocationId): void

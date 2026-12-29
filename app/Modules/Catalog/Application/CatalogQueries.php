@@ -10,7 +10,7 @@ namespace App\Modules\Catalog\Application;
 interface CatalogQueries
 {
     /**
-     * @param  array{establishment_id?: int|string, type?: string, party_size?: int|string}  $filters
+     * @param  array{establishment_id?: string, type?: string, party_size?: int|string}  $filters
      * @return array{data: list<array<string, mixed>>, meta: array{page: int, per_page: int, total: int}}
      */
     public function publishedResources(array $filters, int $perPage): array;

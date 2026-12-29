@@ -30,7 +30,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $cancellation_hours
  * @property bool $auto_confirm
  * @property CarbonImmutable|null $expires_at
- * @property int $created_by
+ * @property string $created_by
  * @property string $idempotency_key
  * @property string $request_hash
  */

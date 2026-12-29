@@ -60,11 +60,13 @@ final class DatabasePlanningStore implements PlanningStore
         $this->db->table('closures')->insert([
             'id' => $id,
             'establishment_id' => $establishmentId,
-            'id' => (string) Str::uuid7(), 'resource_id' => $resourceId,
+            'resource_id' => $resourceId,
             'starts_at' => $from->setTimezone($utc)->format('Y-m-d H:i:s'),
             'ends_at' => $to->setTimezone($utc)->format('Y-m-d H:i:s'),
             'reason' => $reason,
         ]);
+
+        return $id;
     }
 
     public function closureEstablishment(string $closureId): ?string
