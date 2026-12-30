@@ -59,7 +59,7 @@ final class CatalogAdminController
     {
         $list = ListQuery::from($request, ['name', 'establishment.name', 'capacity', 'price.amount', 'published']);
 
-        return $list->respond(array_values($this->admin->resources($this->actor->get()->establishmentScope())));
+        return $list->respond($this->admin->resources($this->actor->get()->establishmentScope()));
     }
 
     public function resource(string $id): JsonResponse
