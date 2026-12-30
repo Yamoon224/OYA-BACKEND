@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Identity\Contracts\Role;
 use Illuminate\Support\Facades\DB;
 
 const COMMENT = 'Très bel espace, propre et calme.';
@@ -41,4 +42,27 @@ it('refuses a rating out of range, a short comment and a hidden resource', funct
 
     $hidden = makeResource(['published' => false]);
     $this->getJson("/api/v1/resources/{$hidden->id}/reviews")->assertNotFound();
+});
+
+it('lets a manager remove a review of their establishment only, and records it', function () {
+    config(['catalog.reviews_require_stay' => false]);
+    $mine = makeResource();
+    $other = makeResource();
+    actingAsUser(makeUser());
+    foreach ([$mine, $other] as $resource) {
+        $this->putJson("/api/v1/me/reviews/{$resource->id}", ['rating' => 1, 'comment' => COMMENT])->assertNoContent();
+    }
+    $idOf = fn (string $resourceId): string => (string) DB::table('reviews')->where('resource_id', $resourceId)->value('id');
+
+    $this->getJson('/api/v1/admin/reviews')->assertForbidden();
+    actingAsUser(makeUser(Role::Manager, [$mine->establishment_id]));
+
+    $this->getJson('/api/v1/admin/reviews?page=1')->assertOk()
+        ->assertJsonPath('meta.total', 1)
+        ->assertJsonPath('data.0.resource_name', $mine->name);
+    $this->deleteJson('/api/v1/admin/reviews/'.$idOf($other->id))->assertNotFound();
+    $this->deleteJson('/api/v1/admin/reviews/'.$idOf($mine->id))->assertNoContent();
+
+    expect(DB::table('reviews')->count())->toBe(1)
+        ->and(DB::table('audit_logs')->where('action', 'review.removed')->count())->toBe(1);
 });

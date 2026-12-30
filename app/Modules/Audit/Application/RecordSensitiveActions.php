@@ -12,6 +12,7 @@ use App\Modules\Catalog\Contracts\CatalogChanged;
 use App\Modules\Identity\Contracts\AccountDeleting;
 use App\Modules\Identity\Contracts\UserAccessChanged;
 use App\Modules\Identity\Contracts\UserLoggedIn;
+use App\Modules\Review\Contracts\ReviewRemoved;
 use Illuminate\Contracts\Events\Dispatcher;
 
 final class RecordSensitiveActions
@@ -36,6 +37,11 @@ final class RecordSensitiveActions
         });
         $events->listen([CatalogChanged::class, AvailabilityChanged::class], function (CatalogChanged|AvailabilityChanged $e): void {
             $this->trail->record($e->actorId, $e->action, $e->subjectType, $e->subjectId);
+        });
+        $events->listen(ReviewRemoved::class, function (ReviewRemoved $e): void {
+            $this->trail->record($e->actorId, 'review.removed', 'review', $e->reviewId, [
+                'resource_id' => $e->resourceId, 'rating' => $e->rating,
+            ]);
         });
         $events->listen(UserAccessChanged::class, function (UserAccessChanged $e): void {
             $this->trail->record($e->actorId, 'user.access_changed', 'user', $e->userId, [

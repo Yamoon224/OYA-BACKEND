@@ -56,6 +56,25 @@ final class DatabaseReviews implements PersonalDataSource, Reviews
         );
     }
 
+    public function latest(): array
+    {
+        // Bounded, so that one request never reads without limit.
+        return array_values(DB::table('reviews')->orderByDesc('created_at')->orderByDesc('id')->limit(10_000)->get()
+            ->map(fn (object $row): array => [...$this->present($row), 'resource_id' => (string) ((array) $row)['resource_id']])->all());
+    }
+
+    public function find(string $reviewId): ?array
+    {
+        $row = (array) DB::table('reviews')->where('id', $reviewId)->first();
+
+        return $row === [] ? null : ['resource_id' => (string) $row['resource_id'], 'rating' => (int) $row['rating']];
+    }
+
+    public function delete(string $reviewId): void
+    {
+        DB::table('reviews')->where('id', $reviewId)->delete();
+    }
+
     public function remove(string $userId, string $resourceId): void
     {
         $this->of($resourceId)->where('user_id', $userId)->delete();

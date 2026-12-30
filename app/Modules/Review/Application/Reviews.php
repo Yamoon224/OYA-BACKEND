@@ -19,5 +19,13 @@ interface Reviews
 
     public function save(string $userId, string $resourceId, int $rating, string $comment): void;
 
+    /** @return list<array{id: string, resource_id: string, user_id: string, rating: int, comment: string, created_at: string}> every review, latest first */
+    public function latest(): array;
+
+    /** @return array{resource_id: string, rating: int}|null */
+    public function find(string $reviewId): ?array;
+
+    public function delete(string $reviewId): void;
+
     public function remove(string $userId, string $resourceId): void;
 }
