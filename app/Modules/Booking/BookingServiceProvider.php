@@ -8,6 +8,7 @@ use App\Modules\Availability\Contracts\ClosureImpact;
 use App\Modules\Booking\Application\BookingQueries;
 use App\Modules\Booking\Application\CreateBooking;
 use App\Modules\Booking\Application\ForgetClient;
+use App\Modules\Booking\Application\GuestAccess;
 use App\Modules\Booking\Application\RescheduleBooking;
 use App\Modules\Booking\Contracts\BookingDirectory;
 use App\Modules\Booking\Domain\BookingRepository;
@@ -42,6 +43,10 @@ final class BookingServiceProvider extends ServiceProvider
         foreach ([CreateBooking::class, RescheduleBooking::class] as $useCase) {
             $this->app->when($useCase)->needs('$pendingHoldHours')->giveConfig('booking.pending_hold_hours');
         }
+
+        $this->app->when(CreateBooking::class)->needs('$guestActiveLimit')->giveConfig('booking.guest_active_limit');
+        $this->app->when(GuestAccess::class)->needs('$secret')->giveConfig('app.key');
+        $this->app->when(GuestAccess::class)->needs('$webUrl')->giveConfig('app.web_url');
     }
 
     public function boot(Dispatcher $events): void
@@ -49,6 +54,11 @@ final class BookingServiceProvider extends ServiceProvider
         $events->listen(AccountDeleting::class, [ForgetClient::class, 'handle']);
         $this->loadMigrationsFrom(__DIR__.'/Infrastructure/Migrations');
 
+        // Without an account the address is all there is to count on.
+        RateLimiter::for('guest-booking', fn (Request $request): array => [
+            Limit::perMinute(5)->by('minute:'.$request->ip()),
+            Limit::perHour(20)->by('hour:'.$request->ip()),
+        ]);
         RateLimiter::for('booking', fn (Request $request) => Limit::perMinute(10)
             ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
 

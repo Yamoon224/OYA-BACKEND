@@ -2,7 +2,13 @@
 
 use App\Modules\Booking\Presentation\AdminBookingController;
 use App\Modules\Booking\Presentation\ClientBookingController;
+use App\Modules\Booking\Presentation\GuestBookingController;
 use Illuminate\Support\Facades\Route;
+
+// Booking without an account: the secret of the booking stands for the session.
+Route::post('guest/bookings', [GuestBookingController::class, 'store'])->middleware('throttle:guest-booking');
+Route::get('guest/bookings/{id}', [GuestBookingController::class, 'show'])->whereUuid('id');
+Route::post('guest/bookings/{id}/cancel', [GuestBookingController::class, 'cancel'])->whereUuid('id');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('me/bookings', [ClientBookingController::class, 'index']);

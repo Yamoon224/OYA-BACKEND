@@ -16,7 +16,10 @@ use DateTimeImmutable;
 
 final class BookingQueries implements BookingDirectory, ClosureImpact, PersonalDataSource
 {
-    public function __construct(private readonly BookingRepository $bookings) {}
+    public function __construct(
+        private readonly BookingRepository $bookings,
+        private readonly GuestAccess $guests,
+    ) {}
 
     public function summary(string $bookingId): ?BookingSummary
     {
@@ -72,6 +75,9 @@ final class BookingQueries implements BookingDirectory, ClosureImpact, PersonalD
         return new BookingSummary(
             (string) $b->id, $b->number, $b->status(), $b->clientId, $b->resourceId, $b->resourceName,
             $b->establishmentId, $b->timezone, $b->startsAt, $b->endsAt, $b->partySize, $b->priceAmount, $b->currency,
+            guestName: $b->customerEmail === null ? null : $b->customerName,
+            guestEmail: $b->customerEmail,
+            guestLink: $b->customerEmail === null ? null : $this->guests->link((string) $b->id),
         );
     }
 }

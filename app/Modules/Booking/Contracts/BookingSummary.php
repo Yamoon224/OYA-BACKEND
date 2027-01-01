@@ -22,5 +22,9 @@ final readonly class BookingSummary
         public int $partySize,
         public int $priceAmount,
         public string $currency,
+        // Set only for a booking made without an account.
+        public ?string $guestName = null,
+        public ?string $guestEmail = null,
+        public ?string $guestLink = null,
     ) {}
 }

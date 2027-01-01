@@ -31,4 +31,16 @@ final class CancelBooking
             return ($this->apply)($booking, BookingStatus::Cancelled, $actor->userId, $reason);
         });
     }
+
+    /** The caller has already checked the secret of this booking (GuestAccess). */
+    public function handleGuest(string $bookingId, ?string $reason): Booking
+    {
+        return $this->locked->run($bookingId, function (Booking $booking) use ($reason): Booking {
+            if ($booking->status()->isActive() && ! $this->policy->allowsClient($booking, CarbonImmutable::now())) {
+                throw new DomainException('cancellation_deadline_passed', 409);
+            }
+
+            return ($this->apply)($booking, BookingStatus::Cancelled, null, $reason);
+        });
+    }
 }

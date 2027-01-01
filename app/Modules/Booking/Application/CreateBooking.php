@@ -28,25 +28,30 @@ final class CreateBooking
         private readonly ResourceCatalog $catalog,
         private readonly PricingPolicy $pricing,
         private readonly Dispatcher $events,
+        private readonly GuestAccess $guests,
         private readonly int $pendingHoldHours,
+        private readonly int $guestActiveLimit,
     ) {}
 
     /**
+     * @param  Actor|null  $actor  null for a customer who books without an account
      * @param  bool  $byStaff  manual entry from the backoffice (BO-05)
      * @return array{booking: Booking, replayed: bool}
      */
-    public function handle(Actor $actor, NewBooking $input, bool $byStaff = false): array
+    public function handle(?Actor $actor, NewBooking $input, bool $byStaff = false): array
     {
         // CL-04: an account must have proven its e-mail before it can hold a slot.
-        if (! $byStaff && ! $actor->emailVerified) {
+        if (! $byStaff && $actor !== null && ! $actor->emailVerified) {
             throw new DomainException('email_not_verified', 403);
         }
 
-        return $this->db->transaction(function () use ($actor, $input, $byStaff): array {
+        $authorId = $actor->userId ?? $this->guests->authorId((string) $input->customerEmail);
+
+        return $this->db->transaction(function () use ($actor, $input, $byStaff, $authorId): array {
             // Lock first: a replay racing with the original request waits here, then finds it.
             $this->allocator->lock($input->resourceId);
 
-            $existing = $this->bookings->findByIdempotencyKey($actor->userId, $input->idempotencyKey);
+            $existing = $this->bookings->findByIdempotencyKey($authorId, $input->idempotencyKey);
 
             if ($existing !== null) {
                 if ($existing->requestHash !== $input->fingerprint()) {
@@ -62,8 +67,13 @@ final class CreateBooking
                 throw DomainException::notFound();
             }
 
-            if ($byStaff && ! $actor->worksAt($resource->establishmentId)) {
+            if ($byStaff && ! $actor?->worksAt($resource->establishmentId)) {
                 throw DomainException::forbidden();
+            }
+
+            // Without an account nothing else stops one person from holding every slot.
+            if ($actor === null && $this->bookings->countUpcomingGuest((string) $input->customerEmail, CarbonImmutable::now()) >= $this->guestActiveLimit) {
+                throw new DomainException('guest_booking_limit', 409);
             }
 
             $confirmed = $byStaff || $resource->autoConfirm;
@@ -81,9 +91,9 @@ final class CreateBooking
             $booking = new Booking(
                 id: null,
                 number: BookingNumber::generate(),
-                clientId: $byStaff ? $input->clientId : $actor->userId,
-                customerName: $byStaff ? $input->customerName : null,
-                customerPhone: $byStaff ? $input->customerPhone : null,
+                clientId: $byStaff ? $input->clientId : $actor?->userId,
+                customerName: $byStaff || $actor === null ? $input->customerName : null,
+                customerPhone: $byStaff || $actor === null ? $input->customerPhone : null,
                 resourceId: $resource->id,
                 resourceName: $resource->name,
                 establishmentId: $resource->establishmentId,
@@ -99,15 +109,16 @@ final class CreateBooking
                 cancellationHours: $resource->cancellationHours,
                 autoConfirm: $resource->autoConfirm,
                 expiresAt: $allocation->expiresAt,
-                createdBy: $actor->userId,
+                createdBy: $authorId,
                 idempotencyKey: $input->idempotencyKey,
                 requestHash: $input->fingerprint(),
+                customerEmail: $actor === null ? $input->customerEmail : null,
             );
 
             $this->bookings->add($booking);
             $id = (string) $booking->id;
-            $this->bookings->recordTransition($id, null, $booking->status(), $actor->userId, null);
-            $this->events->dispatch(new BookingCreated($id, $actor->userId, $booking->status()));
+            $this->bookings->recordTransition($id, null, $booking->status(), $actor?->userId, null);
+            $this->events->dispatch(new BookingCreated($id, $actor?->userId, $booking->status()));
 
             return ['booking' => $booking, 'replayed' => false];
         }, 3);

@@ -120,6 +120,15 @@ final class EloquentBookingRepository implements BookingRepository
             ->update(['client_id' => null, 'customer_name' => 'Client supprimé', 'customer_phone' => null]);
     }
 
+    public function countUpcomingGuest(string $email, DateTimeImmutable $now): int
+    {
+        return BookingRecord::query()
+            ->where('customer_email', $email)
+            ->whereIn('status', [BookingStatus::Pending, BookingStatus::Confirmed])
+            ->where('ends_at', '>', $this->utc($now))
+            ->count();
+    }
+
     public function paginate(BookingFilter $filter, int $page, int $perPage, ?string $sort = null, bool $descending = false): array
     {
         $query = BookingRecord::query()
@@ -134,6 +143,7 @@ final class EloquentBookingRepository implements BookingRepository
                 $like = '%'.addcslashes((string) $filter->search, '%_\\').'%';
                 $q->where(fn (Builder $w) => $w->where('number', 'like', $like)
                     ->orWhere('customer_name', 'like', $like)
+                    ->orWhere('customer_email', 'like', $like)
                     ->orWhere('customer_phone', 'like', $like)
                     ->orWhereIn('client_id', DB::table('users')->select('id')
                         ->where('name', 'like', $like)->orWhere('email', 'like', $like)));
@@ -168,6 +178,7 @@ final class EloquentBookingRepository implements BookingRepository
             'number' => $b->number,
             'client_id' => $b->clientId,
             'customer_name' => $b->customerName,
+            'customer_email' => $b->customerEmail,
             'customer_phone' => $b->customerPhone,
             'resource_id' => $b->resourceId,
             'resource_name' => $b->resourceName,
@@ -221,6 +232,7 @@ final class EloquentBookingRepository implements BookingRepository
             createdBy: $r->created_by,
             idempotencyKey: $r->idempotency_key,
             requestHash: $r->request_hash,
+            customerEmail: $r->customer_email,
         );
     }
 }

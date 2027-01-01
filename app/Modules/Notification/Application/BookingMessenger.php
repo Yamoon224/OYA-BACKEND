@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Notification\Application;
 
 use App\Modules\Booking\Contracts\BookingDirectory;
+use App\Modules\Booking\Contracts\BookingSummary;
 use App\Modules\Identity\Contracts\UserDirectory;
 use App\Modules\Notification\Domain\Message;
 use App\Modules\Notification\Domain\NotificationChannel;
@@ -39,37 +40,60 @@ final class BookingMessenger
     {
         $booking = $this->bookings->summary($bookingId);
 
-        // Manual entries without an account have no one to notify.
-        if ($booking === null || $booking->clientId === null) {
+        if ($booking === null) {
             return;
         }
 
-        $contact = $this->users->contact($booking->clientId);
-        $preferences = $this->store->preferences($booking->clientId);
+        $recipient = $booking->clientId === null
+            ? $this->guest($booking, $channelName)
+            : $this->client($booking->clientId, $key, $channelName);
 
-        if ($contact === null
-            || ($channelName === 'push' && ! $preferences['push'])
-            || ($key === 'reminder' && ! $preferences['reminders'])) {
+        // Manual entries without an account nor an e-mail have no one to notify.
+        if ($recipient === null) {
             return;
         }
 
         $local = $booking->startsAt->setTimezone(new DateTimeZone($booking->timezone));
         $template = $this->templates->get($key);
-        $message = Message::render($template['subject'], $template['body'], [
-            'name' => $contact->name,
+        $body = $booking->guestLink === null
+            ? $template['body']
+            : $template['body']."\n\nSuivre ou annuler votre réservation : {link}";
+        $message = Message::render($template['subject'], $body, [
+            'name' => $recipient->name,
             'number' => $booking->number,
             'resource' => $booking->resourceName,
             'date' => $local->format('d/m/Y'),
             'time' => $local->format('H:i'),
             'reason' => $reason ?? '',
+            'link' => $booking->guestLink ?? '',
         ], ['booking_id' => (string) $booking->id]);
-
-        $recipient = new Recipient($contact->userId, $contact->name, $contact->email, $this->store->deviceTokens($contact->userId));
 
         foreach ($this->channels as $channel) {
             if ($channel->name() === $channelName) {
                 $channel->send($recipient, $message);
             }
         }
+    }
+
+    private function client(string $clientId, string $key, string $channelName): ?Recipient
+    {
+        $contact = $this->users->contact($clientId);
+        $preferences = $this->store->preferences($clientId);
+
+        if ($contact === null
+            || ($channelName === 'push' && ! $preferences['push'])
+            || ($key === 'reminder' && ! $preferences['reminders'])) {
+            return null;
+        }
+
+        return new Recipient($contact->userId, $contact->name, $contact->email, $this->store->deviceTokens($contact->userId));
+    }
+
+    /** A customer without an account can only be reached by e-mail. */
+    private function guest(BookingSummary $booking, string $channelName): ?Recipient
+    {
+        return $booking->guestEmail === null || $channelName !== 'mail'
+            ? null
+            : new Recipient('', (string) $booking->guestName, $booking->guestEmail);
     }
 }

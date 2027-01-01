@@ -18,6 +18,7 @@ final readonly class NewBooking
         public ?string $clientId = null,
         public ?string $customerName = null,
         public ?string $customerPhone = null,
+        public ?string $customerEmail = null,
     ) {}
 
     public function fingerprint(): string
@@ -25,6 +26,8 @@ final readonly class NewBooking
         return hash('sha256', (string) json_encode([
             $this->resourceId, $this->partySize, $this->startsAt?->getTimestamp(), $this->startDate,
             $this->endDate, $this->clientId, $this->customerName, $this->customerPhone,
+            // Appended only when present, so that the fingerprints already stored keep matching.
+            ...($this->customerEmail === null ? [] : [$this->customerEmail]),
         ]));
     }
 }

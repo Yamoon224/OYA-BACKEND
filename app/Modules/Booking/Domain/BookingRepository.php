@@ -35,6 +35,9 @@ interface BookingRepository
 
     public function anonymizeClient(string $clientId): void;
 
+    /** Bookings still to come that were made without an account with this e-mail. */
+    public function countUpcomingGuest(string $email, DateTimeImmutable $now): int;
+
     /** @return array{items: list<Booking>, total: int} */
     public function paginate(BookingFilter $filter, int $page, int $perPage, ?string $sort = null, bool $descending = false): array;
 }

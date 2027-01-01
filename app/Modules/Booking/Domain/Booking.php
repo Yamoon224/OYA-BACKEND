@@ -37,6 +37,7 @@ final class Booking
         public readonly string $createdBy,
         public readonly string $idempotencyKey,
         public readonly string $requestHash,
+        public readonly ?string $customerEmail = null,
     ) {}
 
     public function status(): BookingStatus

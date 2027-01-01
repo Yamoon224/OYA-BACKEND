@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $number
  * @property string|null $client_id
  * @property string|null $customer_name
+ * @property string|null $customer_email
  * @property string|null $customer_phone
  * @property string $resource_id
  * @property string $resource_name

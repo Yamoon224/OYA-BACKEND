@@ -23,7 +23,7 @@ final class SendRemindersCommand extends Command
         $sent = 0;
 
         foreach ($bookings->confirmedStartingBetween($now, $now->addDay()) as $booking) {
-            if ($booking->clientId === null || ! $store->claimReminder($booking->id)) {
+            if (($booking->clientId === null && $booking->guestEmail === null) || ! $store->claimReminder($booking->id)) {
                 continue;
             }
 

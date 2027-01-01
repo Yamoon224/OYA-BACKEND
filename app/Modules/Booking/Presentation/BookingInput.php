@@ -22,6 +22,29 @@ final class BookingInput
         ];
     }
 
+    public static function guestBooking(Request $request): NewBooking
+    {
+        // The name ends up in an e-mail sent to whatever address was typed: no links in it.
+        $contact = $request->validate([
+            'customer_name' => ['required', 'string', 'max:80', 'not_regex:~://|www\\.|[\r\n<>]~i'],
+            'customer_email' => ['required', 'string', 'email', 'max:190'],
+            'customer_phone' => ['required', 'string', 'max:30', 'regex:/^\+?[0-9 ().-]{6,}$/'],
+        ]);
+        $booking = self::newBooking($request, byStaff: false);
+
+        return new NewBooking(
+            resourceId: $booking->resourceId,
+            partySize: $booking->partySize,
+            idempotencyKey: $booking->idempotencyKey,
+            startsAt: $booking->startsAt,
+            startDate: $booking->startDate,
+            endDate: $booking->endDate,
+            customerName: (string) $contact['customer_name'],
+            customerPhone: (string) $contact['customer_phone'],
+            customerEmail: mb_strtolower((string) $contact['customer_email']),
+        );
+    }
+
     public static function newBooking(Request $request, bool $byStaff): NewBooking
     {
         $key = (string) $request->header('Idempotency-Key');

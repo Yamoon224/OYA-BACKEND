@@ -138,7 +138,7 @@ final class AdminBookingController
             return [
                 ...PresentBooking::one($b, forStaff: true),
                 'client_name' => $contact?->name,
-                'client_email' => $contact?->email,
+                'client_email' => $contact === null ? $b->customerEmail : $contact->email,
             ];
         }, $bookings);
     }
