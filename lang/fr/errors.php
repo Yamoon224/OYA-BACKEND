@@ -25,6 +25,8 @@ return [
     'booking_not_started' => 'La réservation n’a pas encore commencé.',
     'idempotency_key_required' => 'L’en-tête Idempotency-Key est obligatoire.',
     'idempotency_key_reused' => 'Cette clé a déjà servi pour une autre demande.',
+    'taxi_unavailable' => 'Ce taxi vient d’être pris. Choisissez-en un autre.',
+    'ride_already_open' => 'Vous avez déjà une course en cours avec ce numéro.',
     'guest_booking_limit' => 'Vous avez déjà plusieurs réservations à venir avec cette adresse. Créez un compte pour réserver davantage.',
     'email_not_verified' => 'Confirmez votre adresse e-mail avant de réserver.',
     'two_factor_required' => 'Saisissez le code de votre application d’authentification.',

@@ -18,4 +18,5 @@ pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in(
     '../app/Modules/Notification/Tests/Integration',
     '../app/Modules/Reporting/Tests/Integration',
     '../app/Modules/Review/Tests/Integration',
+    '../app/Modules/Transport/Tests/Integration',
 );

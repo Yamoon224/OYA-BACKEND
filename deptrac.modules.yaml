@@ -32,6 +32,8 @@ deptrac:
       collectors: [{ type: classLike, value: '^App\\Modules\\Reporting\\(?!Contracts).*' }]
     - name: ReportingContracts
       collectors: [{ type: classLike, value: '^App\\Modules\\Reporting\\Contracts\\.*' }]
+    - name: Transport
+      collectors: [{ type: classLike, value: '^App\\Modules\\Transport\\.*' }]
     - name: Review
       collectors: [{ type: classLike, value: '^App\\Modules\\Review\\(?!Contracts).*' }]
     - name: ReviewContracts
@@ -56,3 +58,4 @@ deptrac:
     Review: [Shared, ReviewContracts, CatalogContracts, BookingContracts, IdentityContracts]
     ReportingContracts: [Shared]
     Reporting: [Shared, ReportingContracts, BookingContracts, AvailabilityContracts, IdentityContracts]
+    Transport: [Shared, IdentityContracts]
